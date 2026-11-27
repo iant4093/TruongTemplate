@@ -1,0 +1,202 @@
+/* Linen Editorial — Warm archival light theme (Tailwind v4 + CSS custom properties)
+ * Used by iantruongphotography.com. Pair with dark-theme.css and theme-init.js.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* Warm beige & taupe base tokens */
+  --color-cream: #faf8f5;
+  --color-cream-dark: #f0ece6;
+  --color-charcoal: #2c2825;
+  --color-charcoal-light: #4a4541;
+  --color-amber: #a08c7b;
+  --color-amber-dark: #8b7565;
+  --color-amber-light: #b8a494;
+  --color-warm-gray: #8a8078;
+  --color-warm-border: #e2ddd7;
+
+  /* Soft warm shadows */
+  --shadow-warm-sm: 0 1px 3px rgba(44, 40, 37, 0.06), 0 1px 2px rgba(44, 40, 37, 0.04);
+  --shadow-warm: 0 4px 12px rgba(44, 40, 37, 0.08), 0 2px 4px rgba(44, 40, 37, 0.05);
+  --shadow-warm-lg: 0 10px 30px rgba(44, 40, 37, 0.1), 0 4px 8px rgba(44, 40, 37, 0.06);
+
+  /* Typography */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-serif: "Iowan Old Style", Baskerville, "Playfair Display", Georgia, serif;
+
+  /* Motion */
+  --animate-fade-in: fade-in 0.6s ease-out;
+  --animate-slide-up: slide-up 0.5s ease-out;
+}
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior-y: none;
+    background-color: var(--color-cream);
+  }
+
+  ::selection {
+    background-color: var(--color-amber);
+    color: white;
+  }
+}
+
+.linen-site {
+  --color-cream: #f3efe6;
+  --color-cream-dark: #e9e2d5;
+  --color-charcoal: #231f1a;
+  --color-charcoal-light: #493f35;
+  --color-amber: #8a6a4f;
+  --color-amber-dark: #644833;
+  --color-amber-light: #af9278;
+  --color-warm-gray: #746a5f;
+  --color-warm-border: #cfc5b7;
+
+  position: relative;
+  isolation: isolate;
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+}
+
+.linen-site :focus-visible {
+  outline: 1px solid var(--color-amber-dark);
+  outline-offset: 4px;
+}
+
+.linen-site .linen-skip-link {
+  position: fixed;
+  z-index: 200;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.7rem 1rem;
+  color: var(--color-cream);
+  background: var(--color-charcoal);
+  border: 1px solid var(--color-cream);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.linen-site .linen-skip-link:focus {
+  transform: translateY(0);
+}
+
+.linen-site [class*="rounded-"]:not(.rounded-full) {
+  border-radius: 2px;
+}
+
+.linen-site input,
+.linen-site textarea,
+.linen-site select {
+  border-radius: 0;
+  border-color: var(--color-warm-border);
+  background: rgba(255, 253, 248, 0.56);
+  box-shadow: none;
+}
+
+.linen-site input:focus,
+.linen-site textarea:focus,
+.linen-site select:focus {
+  border-color: var(--color-charcoal);
+}
+
+/* Editorial Masthead */
+.linen-site .linen-nav {
+  height: calc(74px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  color: var(--color-charcoal);
+  background: rgba(243, 239, 230, 0.94);
+  border-bottom: 1px solid var(--color-charcoal);
+  backdrop-filter: blur(12px);
+}
+
+@media (pointer: coarse) {
+  .linen-site :is(.linen-nav, .linen-menu) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.linen-site .linen-logo-tile {
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--color-charcoal);
+  border-radius: 0;
+  color: var(--color-charcoal);
+  background: transparent;
+}
+
+.linen-site .linen-theme-toggle {
+  position: relative;
+  width: 31px;
+  height: 31px;
+  color: var(--color-charcoal);
+  border: 1px solid var(--color-warm-border);
+  background: transparent;
+  cursor: pointer;
+}
+
+.linen-site .linen-theme-toggle:hover {
+  color: var(--color-amber-dark);
+  border-color: currentColor;
+}
+
+.linen-site .linen-desktop-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2.2rem);
+}
+
+.linen-site .linen-desktop-links a,
+.linen-site .linen-desktop-links button {
+  position: relative;
+  color: var(--color-charcoal);
+  font-size: 0.67rem;
+  line-height: 1;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.linen-site .linen-desktop-links a::after,
+.linen-site .linen-desktop-links button::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: -7px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transition: right 220ms ease;
+}
+
+.linen-site .linen-desktop-links a:hover::after,
+.linen-site .linen-desktop-links button:hover::after,
+.linen-desktop-links a.is-active::after {
+  right: 0;
+}
+
+/* Mobile Menu with subtle paper-grain hairline lines */
+.linen-site .linen-menu {
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 74px - env(safe-area-inset-top, 0px));
+  background:
+    linear-gradient(rgba(243, 239, 230, 0.97), rgba(243, 239, 230, 0.97)),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(35, 31, 26, 0.05) 5px 6px);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

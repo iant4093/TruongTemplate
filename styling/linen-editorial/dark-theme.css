@@ -1,0 +1,83 @@
+/* Linen Editorial — Dark Mode Overrides */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #171613;
+}
+
+.linen-site[data-theme="dark"] {
+  --color-cream: #171613;
+  --color-cream-dark: #211f1b;
+  --color-charcoal: #eee7da;
+  --color-charcoal-light: #d0c6b8;
+  --color-amber: #bd9675;
+  --color-amber-dark: #d5ad89;
+  --color-amber-light: #9d7c61;
+  --color-warm-gray: #aaa094;
+  --color-warm-border: #514b43;
+  background: var(--color-cream);
+}
+
+.linen-site[data-theme="dark"] .linen-nav {
+  background: rgba(23, 22, 19, 0.94);
+  border-bottom-color: var(--color-warm-border);
+}
+
+.linen-site[data-theme="dark"] :is(
+  .linen-logo-tile,
+  .linen-menu-toggle,
+  .linen-hero,
+  .linen-section-heading
+) {
+  border-color: var(--color-warm-border);
+}
+
+.linen-site[data-theme="dark"] .linen-menu {
+  background:
+    linear-gradient(rgba(23, 22, 19, 0.98), rgba(23, 22, 19, 0.98)),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(238, 231, 218, 0.035) 5px 6px);
+}
+
+.linen-site[data-theme="dark"] :is(input, textarea, select) {
+  color: var(--color-charcoal);
+  background: rgba(39, 36, 31, 0.8);
+}
+
+.linen-site[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: var(--color-warm-gray);
+}
+
+.linen-site[data-theme="dark"] .editorial-card {
+  background: rgba(38, 35, 30, 0.72);
+  border-color: rgba(214, 204, 190, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(255, 248, 235, 0.055) inset,
+    5px 6px 0 rgba(0, 0, 0, 0.18);
+}
+
+.linen-site[data-theme="dark"] .editorial-card:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 248, 235, 0.08) inset,
+    7px 8px 0 rgba(0, 0, 0, 0.24);
+}
+
+.linen-site[data-theme="dark"] .linen-primary-btn {
+  color: #fffaf2;
+  border: 1px solid #d8c6b3;
+  background: #6f5038;
+}
+
+.linen-site[data-theme="dark"] .linen-primary-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background: #896548;
+}
+
+.linen-site[data-theme="dark"] .linen-primary-btn:disabled {
+  color: #bdb2a5;
+  border-color: #514b43;
+  background: #302c26;
+}
+
+.linen-site[data-theme="dark"] .linen-footer {
+  background: rgba(33, 31, 27, 0.76);
+  border-top-color: var(--color-warm-border);
+}
