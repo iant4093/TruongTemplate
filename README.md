@@ -8,6 +8,9 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 .
 ├── readme/
 │   └── README-TEMPLATE.md          Standard GitHub README layout used across apps
+├── repo-hygiene/
+│   ├── AGENTS-TEMPLATE.md          Repo rules: README-only docs; keep agent artifacts, non-CI scripts & temp work local
+│   └── gitignore.template          Standard .gitignore blocking OS junk, secrets, build outputs, and local scratch/agent files
 ├── branding/
 │   ├── APP-ICON.md                 Exact #20222B -> #1A1C27 dark slate icon spec & npx tauri icon workflow
 │   └── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
@@ -37,8 +40,9 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 
 ## How to use
 
-1. **Pick a style** from `styling/` — read its `STYLE.md` and copy the real CSS/Tailwind/SwiftUI files into your project.
-2. **Design your app icon** from `branding/app-icon-base.svg` so the dark slate background (`#20222B` → `#1A1C27`) matches your other apps exactly.
-3. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.
-4. **Copy a CI/CD workflow** from `ci-cd/` into `.github/workflows/` (plus `ci-cd/dependabot.yml` into `.github/dependabot.yml`) and replace `{{PLACEHOLDERS}}`.
-5. **Copy `readme/README-TEMPLATE.md`** to your repo's `README.md` and fill in your app's details and screenshots.
+1. **Set repo hygiene first** — copy `repo-hygiene/gitignore.template` to `.gitignore` and `repo-hygiene/AGENTS-TEMPLATE.md` to `AGENTS.md` (enforces `README.md` as the only tracked doc and keeps local agent artifacts, non-CI test scripts, and temp work out of git).
+2. **Pick a style** from `styling/` — read its `STYLE.md` and copy the real CSS/Tailwind/SwiftUI files into your project.
+3. **Design your app icon** from `branding/app-icon-base.svg` so the dark slate background (`#20222B` → `#1A1C27`) matches your other apps exactly.
+4. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.
+5. **Copy a CI/CD workflow** from `ci-cd/` into `.github/workflows/` (plus `ci-cd/dependabot.yml` into `.github/dependabot.yml`) and replace `{{PLACEHOLDERS}}`.
+6. **Copy `readme/README-TEMPLATE.md`** to your repo's `README.md` and fill in your app's details and screenshots.
