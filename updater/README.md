@@ -4,7 +4,7 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
 
 ## Contents
 
-- [`tauri/updater.rs`](./tauri/updater.rs) — Tauri 2 Rust commands (`check_update_feed`, `install_native_update`) with live byte-progress events, concurrent-install locking, active-job quiesce/cancel before bundle swap, and clean restart.
+- [`tauri/updater.rs`](./tauri/updater.rs) — Tauri 2 Rust commands (`check_update_feed`, `install_native_update`) with live byte-progress events, concurrent-install locking, active-job quiesce/cancel before bundle swap, and a macOS Dock-safe `relaunch_after_update` helper (waits for the old PID to exit before running plain `/usr/bin/open` without `-n`, preventing duplicate Dock icons).
 - [`tauri/UpdateSettingsCard.tsx`](./tauri/UpdateSettingsCard.tsx) — React settings card (Codex Dark styled) showing current version, GitHub Releases link, release notes, download percentage, and **Download & Install Update**.
 - [`macos-swift/UpdateChecker.swift`](./macos-swift/UpdateChecker.swift) — Native macOS SwiftUI `@Observable` GitHub Releases checker (`releases/latest`, `build-N` tag comparison, ephemeral URLSession, daily auto-check, dismissible banner).
 
