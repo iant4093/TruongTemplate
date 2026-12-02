@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
   <defs>
-    <!-- Exact TruongPaper / TruongPhoto / TruongSync dark slate gradient -->
+    <!-- Exact TruongPaper / TruongPhoto / TruongSync / TruongStream dark slate gradient -->
     <linearGradient id="bg-slate" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#20222B" />
       <stop offset="100%" stop-color="#1A1C27" />

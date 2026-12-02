@@ -1,6 +1,6 @@
 # App Icon Brand Spec
 
-Standard icon palette and geometry shared across `TruongPaper`, `TruongPhoto`, and `TruongSync` so every app sits seamlessly next to the others in the macOS Dock and Windows Taskbar with the exact same shade of dark slate.
+Standard icon palette and geometry shared across `TruongPaper`, `TruongPhoto`, `TruongSync`, and `TruongStream` so every app sits seamlessly next to the others in the macOS Dock and Windows Taskbar with the exact same shade of dark slate.
 
 ## Exact Colors
 
