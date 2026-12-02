@@ -24,7 +24,7 @@ A dark-only, neutral-gray desktop studio aesthetic inspired by Codex / Apple pro
    - Danger: `#f0a8a8` on `#352626`
    - Info: `#9cc4f0` on `rgba(120, 170, 240, 0.14)`
 4. **System typography & tabular numerals** — Native UI font stack (`-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`) at `13px/1.5` base, `12px` controls/metadata, `21px` `-0.5px` view titles, and `font-variant-numeric: tabular-nums` on every counter, file size, and progress stat.
-5. **Cross-platform desktop shell** — Fixed `208px` sidebar + fluid `minmax(0, 1fr)` workspace, `51px` top header bar, native macOS traffic lights / frameless Windows 11 caption buttons (`46×32px` with `#c42b1c` close hover), and a `320px` right slide-over inspector drawer.
+5. **Cross-platform desktop shell** — Fixed `208px` sidebar + fluid `minmax(0, 1fr)` workspace, `51px` top header bar, native macOS traffic lights / frameless Windows 11 caption buttons (`46×32px` with `#c42b1c` close hover), a `320px` right slide-over inspector drawer, and a full-bordered rounded sidebar status card (`.sidebar-resources` / `.sidebar-status-trigger`: `9px` radius, `1px solid var(--border-subtle)`, `rgba(255, 255, 255, 0.025)` tint, optional `.throttle-pill` banner).
 6. **App icon pairing** — Dark squircle icon with a `#1E2027` neutral dark slate background and crisp pure-white `#FFFFFF` vector glyph.
 
 ## Usage
