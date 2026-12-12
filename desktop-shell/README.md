@@ -56,6 +56,37 @@ useEffect(() => {
 }, [openSettings]);
 ```
 
+## Remember window size
+
+Every app reopens its main window where it was left, at the same size and maximized if it was. Add `tauri-plugin-window-state` and register it after the updater:
+
+```rust
+/// What the main window keeps between launches: size, position and maximized.
+pub(crate) const WINDOW_STATE: tauri_plugin_window_state::StateFlags =
+    tauri_plugin_window_state::StateFlags::SIZE
+        .union(tauri_plugin_window_state::StateFlags::POSITION)
+        .union(tauri_plugin_window_state::StateFlags::MAXIMIZED);
+
+.plugin(
+    tauri_plugin_window_state::Builder::default()
+        .with_state_flags(WINDOW_STATE)
+        .with_filter(|label| label == "main")
+        .build(),
+)
+```
+
+- Keep `VISIBLE` out of the flags, so a launch at login still starts hidden in the tray.
+- Add `FULLSCREEN` only in apps whose window is always shown at launch (TruongClips, TruongStream): turning on full screen for a hidden window misbehaves on macOS.
+- Apps that hide to the tray on close should also save in their close handler, because an update or a shutdown can end the app without an exit event:
+
+```rust
+if !window.is_fullscreen().unwrap_or(false) {
+    let _ = tauri_plugin_window_state::AppHandleExt::save_window_state(window.app_handle(), WINDOW_STATE);
+}
+```
+
+- Pin the plugin to a version whose `tauri` requirement matches the app's lockfile, so adding it doesn't upgrade Tauri.
+
 ## Release build settings
 
 Put this in the workspace `Cargo.toml` so installers are small and fast. Keep `panic = "unwind"` only if the app catches panics (`catch_unwind`) to keep running; otherwise use `"abort"`.
