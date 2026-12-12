@@ -149,4 +149,4 @@ The updater signing key is stored as the `TAURI_SIGNING_PRIVATE_KEY` repository 
 └── README.md
 ```
 
-{{APP_NAME}} is licensed under the MIT License.
+{{APP_NAME}} is licensed under the [MIT License](LICENSE).

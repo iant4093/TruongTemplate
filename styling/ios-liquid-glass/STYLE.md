@@ -7,6 +7,7 @@ A dark-forced, media-first iOS SwiftUI design system built around pure-black let
 ## Files
 
 - [`LiquidGlassChrome.swift`](./LiquidGlassChrome.swift) — Reusable SwiftUI views & modifiers: `ViewerGlassIcon`, `ViewerHeaderBar`, `ViewerBottomScrim`, `PhotoSettingsStrip`, `PrecisionControlWell`, and `CameraPressStyle`.
+- [`gallery/`](./gallery) — Photos-style gallery selection shared by all three apps: `GallerySelectionGesture` (drag across cells to select a range, with edge auto-scroll), `GalleryRangeSelection` (the range math, frozen at touch down so reversing restores the old selection) and `GalleryTrashConfirmation` (Move to Trash, Recover and Permanently Delete prompts anchored to the button). Set `GalleryItemID` to your cell id type and name your Recently Deleted place in the Move message.
 
 ## Design Philosophy
 

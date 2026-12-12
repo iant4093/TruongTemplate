@@ -8,7 +8,25 @@ Reusable cross-platform desktop boilerplate shared across the Tauri apps (`Truon
 - [`tray_popover.rs`](./tray_popover.rs) — Menu bar / system tray popover from TruongPhoto: lazy window, placed beside the icon on any taskbar edge and monitor, hides on blur (Windows click quirks debounced), closes its WebView after a minute hidden, and on macOS opens over full-screen apps (`CanJoinAllSpaces | FullScreenAuxiliary`, status-bar level).
 - [`tauri.conf.template.json`](./tauri.conf.template.json) — Locked-down Tauri 2 config: `withGlobalTauri: false`, strict CSP, ad-hoc macOS signing (`"-"`), scoped `shell.open` regex, and signed GitHub Releases `updater` plugin config.
 - [`capabilities.main.template.json`](./capabilities.main.template.json) — Least-privilege Tauri 2 ACL starter: explicit window permissions, `autostart:default`, `dialog:allow-open`, `shell:allow-open`, and explicit per-command allow entries (no raw frontend `updater` or `process` permissions).
+- [`ErrorBoundary.tsx`](./ErrorBoundary.tsx) — App-wide crash screen ("Something went wrong", Try Again, Reload) wrapped around `<App />` in `main.tsx`, so a render error never leaves a blank window. Styled only with the shared `--surface-*`, `--border` and `--text-*` variables and `.button` classes.
+- [`Dropdown.tsx`](./Dropdown.tsx) + [`escapeStack.ts`](./escapeStack.ts) — The one select menu used by every desktop app: portaled list placed above or below the button, type-to-jump, arrow/Home/End keys, `disabled`, repositioned once per frame while scrolling, and Escape closes only the topmost open layer (menus, dialogs). Use `escapeStack` in your own modals too.
 - [`power.rs`](./power.rs) — Thread-safe RAII `SleepGuard` (macOS `/usr/bin/caffeinate -i -w <pid>`, Windows `PowerCreateRequest` / `PowerSetRequest` handle — safe across Tokio blocking threads) plus `is_on_battery()` (`pmset -g batt` / `GetSystemPowerStatus`).
+
+## One running copy
+
+Register `tauri_plugin_single_instance` as the **first** plugin so a second launch (Dock, Start menu, login item, file open) focuses the open window and exits before it touches the app's data, ports, cameras or sidecars:
+
+```rust
+.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}))
+```
+
+Create heavy app state inside `.setup()` (`app.manage(...)`), not before the builder, so the second copy never opens GPU, device or database handles.
 
 ## Mac and Windows parity
 

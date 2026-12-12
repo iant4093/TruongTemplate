@@ -18,15 +18,17 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   ├── codex-dark/                 Neutral dark studio theme (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
 │   ├── cinema-dark/                10-foot dark media/streaming theme with Tailwind + TV focus rings (TruongFlix)
 │   ├── linen-editorial/            Warm light/dark editorial web theme with zero-flash theme init (Ian Truong Photography)
-│   ├── ios-liquid-glass/           Dark iOS photography/imaging HUD with 44pt Liquid Glass chrome (TruongCam, TruongNoiser, TruongScaler)
+│   ├── ios-liquid-glass/           Dark iOS photography/imaging HUD with 44pt Liquid Glass chrome + shared gallery selection (TruongCam, TruongNoiser, TruongScaler)
 │   └── macos-native-glass/         Native macOS System Settings Liquid Glass + pro neutral canvas surround (TruongCleaner, TruongRoom)
 ├── updater/
 │   ├── README.md                   Signed GitHub Releases self-updater setup
-│   ├── tauri/                      Tauri 2 Rust update commands (with quiesce/cancel safety) + React Settings card
+│   ├── tauri/                      Tauri 2 Rust update commands (with quiesce/cancel safety) + React Settings card + auto-check notice
 │   └── macos-swift/                Native macOS UpdateChecker + SignedInstall (Ed25519-verified in-place install) + release-key.swift
 ├── desktop-shell/
-│   ├── README.md                   Cross-platform Tauri 2 window chrome, security, and OS helper overview
+│   ├── README.md                   Cross-platform Tauri 2 window chrome, security, single instance, and OS helper overview
 │   ├── WindowControls.tsx          Windows 11 custom caption buttons + maximized/fullscreen class watcher
+│   ├── ErrorBoundary.tsx           App-wide crash screen (Try Again / Reload) instead of a blank window
+│   ├── Dropdown.tsx                Shared select menu (type-to-jump, keyboard, portaled) + escapeStack.ts
 │   ├── tauri.conf.template.json    Locked-down Tauri 2 config (CSP, ad-hoc signing, scoped shell.open, updater)
 │   ├── capabilities.main.template.json  Least-privilege Tauri 2 window ACL starter
 │   ├── power.rs                    Cross-platform RAII SleepGuard (caffeinate / PowerCreateRequest) + battery check
@@ -41,7 +43,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 
 ## How to use
 
-1. **Set repo hygiene first** — copy `repo-hygiene/gitignore.template` to `.gitignore` and paste `repo-hygiene/AGENTS-TEMPLATE.md` into your project instructions (enforces `README.md` as the only tracked doc and keeps local agent artifacts, non-CI test scripts, and temp work out of git).
+1. **Set repo hygiene first** — copy this repo's `LICENSE` (MIT) to your repo root, copy `repo-hygiene/gitignore.template` to `.gitignore` and paste `repo-hygiene/AGENTS-TEMPLATE.md` into your project instructions (enforces `README.md` as the only tracked doc and keeps local agent artifacts, non-CI test scripts, and temp work out of git).
 2. **Pick a style** from `styling/` — read its `STYLE.md` and copy the real CSS/Tailwind/SwiftUI files into your project.
 3. **Design your app icon** from `branding/app-icon-base.svg` so the dark slate background (`#20222B` → `#1A1C27`) matches your other apps exactly.
 4. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.
