@@ -40,6 +40,22 @@ document.addEventListener('contextmenu', (event) => {
 });
 ```
 
+## Settings shortcut
+
+Every app opens Settings with Command+comma on a Mac and Ctrl+comma on Windows. Add this in `App.tsx`, with the app's own way of showing Settings:
+
+```ts
+useEffect(() => {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== ',' || e.repeat || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey)) return;
+    e.preventDefault();
+    openSettings();
+  };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+}, [openSettings]);
+```
+
 ## Release build settings
 
 Put this in the workspace `Cargo.toml` so installers are small and fast. Keep `panic = "unwind"` only if the app catches panics (`catch_unwind`) to keep running; otherwise use `"abort"`.
