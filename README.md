@@ -15,7 +15,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   ├── APP-ICON.md                 Exact #20222B -> #1A1C27 dark slate icon spec & npx tauri icon workflow
 │   └── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
 ├── styling/
-│   ├── codex-dark/                 Neutral dark studio theme (TruongPaper, TruongPhoto, TruongSync, TruongStream)
+│   ├── codex-dark/                 Neutral dark studio theme (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
 │   ├── cinema-dark/                10-foot dark media/streaming theme with Tailwind + TV focus rings (TruongFlix)
 │   ├── linen-editorial/            Warm light/dark editorial web theme with zero-flash theme init (Ian Truong Photography)
 │   ├── ios-liquid-glass/           Dark iOS photography/imaging HUD with 44pt Liquid Glass chrome (TruongCam, TruongNoiser, TruongScaler)
@@ -23,7 +23,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 ├── updater/
 │   ├── README.md                   Signed GitHub Releases self-updater setup
 │   ├── tauri/                      Tauri 2 Rust update commands (with quiesce/cancel safety) + React Settings card
-│   └── macos-swift/                Native macOS SwiftUI GitHub Releases UpdateChecker
+│   └── macos-swift/                Native macOS UpdateChecker + SignedInstall (Ed25519-verified in-place install) + release-key.swift
 ├── desktop-shell/
 │   ├── README.md                   Cross-platform Tauri 2 window chrome, security, and OS helper overview
 │   ├── WindowControls.tsx          Windows 11 custom caption buttons + maximized/fullscreen class watcher
@@ -32,7 +32,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   └── power.rs                    Cross-platform RAII SleepGuard (caffeinate / PowerCreateRequest) + battery check
 └── ci-cd/
     ├── README.md                   Overview of CI/CD & release conventions
-    ├── dependabot.yml              Weekly pinned GitHub Actions updates
+    ├── dependabot.yml              Weekly pinned GitHub Actions updates, grouped into one PR
     ├── tauri-desktop/              Push/PR checks + manual signed macOS/Windows installer release (`ci.yml`, `release.mjs`)
     ├── apple-native/               Xcode + SwiftLint + static analysis + provenance attestation (`ci-macos.yml`, `ci-ios.yml`, `check-workflows.sh`)
     └── web-aws/                    Guarded AWS OIDC SAM + CloudFront/S3 production release (`release-production.yml`)
@@ -40,7 +40,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 
 ## How to use
 
-1. **Set repo hygiene first** — copy `repo-hygiene/gitignore.template` to `.gitignore` and `repo-hygiene/AGENTS-TEMPLATE.md` to `AGENTS.md` (enforces `README.md` as the only tracked doc and keeps local agent artifacts, non-CI test scripts, and temp work out of git).
+1. **Set repo hygiene first** — copy `repo-hygiene/gitignore.template` to `.gitignore` and paste `repo-hygiene/AGENTS-TEMPLATE.md` into your project instructions (enforces `README.md` as the only tracked doc and keeps local agent artifacts, non-CI test scripts, and temp work out of git).
 2. **Pick a style** from `styling/` — read its `STYLE.md` and copy the real CSS/Tailwind/SwiftUI files into your project.
 3. **Design your app icon** from `branding/app-icon-base.svg` so the dark slate background (`#20222B` → `#1A1C27`) matches your other apps exactly.
 4. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.

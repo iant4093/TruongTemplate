@@ -30,12 +30,12 @@ jobs:
       - name: actionlint, shellcheck, zizmor and Gitleaks
         run: bash scripts/check-workflows.sh
       - name: Initialize workflow CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           languages: actions
           build-mode: none
       - name: CodeQL workflow analysis
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           category: /language:actions
 
@@ -47,9 +47,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
       - name: SwiftLint
         run: bash scripts/lint.sh
-      - name: Swift unit tests
+      # Add app-specific safety checks here ({{APP_NAME}} checks every deletion call site).
+      - name: Swift package tests
         run: bash scripts/test.sh package
       - name: Upload test logs
         if: always()
@@ -61,9 +66,11 @@ jobs:
           retention-days: 7
 
   app:
-    name: App build, static analysis and packaging
+    name: App build, analysis and packaging
     runs-on: xcode-27
     timeout-minutes: 35
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -71,6 +78,10 @@ jobs:
       - name: Verify Xcode and SDK
         run: |
           xcodebuild -version
+          sdk="$(xcrun --sdk macosx --show-sdk-version)"
+          echo "macOS SDK $sdk"
+          # Raise this when the app's minimum macOS version moves.
+          test "${sdk%%.*}" -ge {{MIN_MACOS_SDK_MAJOR}}
           printf '{{APP_ENV_PREFIX}}_BUILD_NUMBER=%s\n' "$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - name: Debug and Release builds
         run: bash scripts/build.sh all
@@ -81,6 +92,7 @@ jobs:
             -configuration Debug -destination 'generic/platform=macOS' \
             -derivedDataPath build/AnalysisDerivedData CODE_SIGNING_ALLOWED=NO \
             analyze > build/logs/analyze.log 2>&1 || { tail -60 build/logs/analyze.log; exit 1; }
+          # Source warnings only; tool notices such as appintentsmetadataprocessor are not code.
           if grep -Eq '\.swift:[0-9]+:[0-9]+: warning:' build/logs/analyze.log; then
             grep -E '\.swift:[0-9]+:[0-9]+: warning:' build/logs/analyze.log | sort -u | head -40
             exit 1
@@ -91,18 +103,28 @@ jobs:
           app=build/ReleaseDerivedData/Build/Products/Release/{{APP_NAME}}.app
           mkdir -p build/release-meta
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" > build/release-meta/VERSION
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload version
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-meta
           path: build/release-meta/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload release candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-candidate
           path: dist/
           if-no-files-found: error
           retention-days: 14
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-build-logs
+          path: build/logs/
+          if-no-files-found: ignore
+          retention-days: 7
 
   attest:
     name: Build provenance
@@ -110,7 +132,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Isolated OIDC job: runs zero repository scripts.
+    # The only job that can mint an OIDC token; it runs no repository scripts.
     permissions:
       contents: read
       id-token: write
@@ -120,12 +142,14 @@ jobs:
         with:
           name: release-candidate
           path: dist
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      - name: Attest release artifacts
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/*
 
   release:
     name: Publish latest build
+    # Build numbers are 1000 + this workflow's run number: never rename ci.yml.
     needs: [quality, logic, app, attest]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -141,6 +165,63 @@ jobs:
         with:
           name: release-meta
           path: meta
+      # Only the file that lists the public keys the app trusts; no repository script runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: source
+          persist-credentials: false
+          sparse-checkout: {{UPDATE_TRUST_SWIFT_PATH}}
+          sparse-checkout-cone-mode: false
+      - name: Sign for in-app updates
+        # The app installs an update only when SHA256SUMS.sig verifies with a key in UpdateTrust.swift.
+        # The private key is the UPDATE_SIGNING_KEY secret (base64 of the 32-byte Ed25519 key), set once
+        # with `swift scripts/release-key.swift setup-ci`. Without it the build is published unsigned.
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS
+          raw="$(printf '%s' "${UPDATE_SIGNING_KEY:-}" | tr -d '[:space:]')"
+          if [ -z "$raw" ]; then
+            echo '::warning title=Build not signed::The UPDATE_SIGNING_KEY secret is not set, so the app will not offer this build as an update. Run: swift scripts/release-key.swift setup-ci'
+            exit 0
+          fi
+          if [ "$(printf '%s' "$raw" | base64 --decode 2>/dev/null | wc -c)" != 32 ]; then
+            echo '::error title=Bad signing key::UPDATE_SIGNING_KEY is not base64 of a 32-byte Ed25519 key.'
+            exit 1
+          fi
+          umask 077
+          key="$RUNNER_TEMP/update-key.der"
+          trap 'rm -f "$key"' EXIT
+          # PKCS#8 header for a raw Ed25519 private key, then the 32 key bytes.
+          { printf '\x30\x2e\x02\x01\x00\x30\x05\x06\x03\x2b\x65\x70\x04\x22\x04\x20'; printf '%s' "$raw" | base64 --decode; } > "$key"
+          openssl pkey -inform DER -in "$key" -pubout -outform DER -out "$RUNNER_TEMP/update-key.pub"
+          public="$(tail -c 32 "$RUNNER_TEMP/update-key.pub" | base64 -w0)"
+          if ! grep -Fq "\"$public\"" ../source/{{UPDATE_TRUST_SWIFT_PATH}}; then
+            echo "::error title=Untrusted signing key::UPDATE_SIGNING_KEY belongs to public key $public, which the app does not trust."
+            exit 1
+          fi
+          openssl pkeyutl -sign -inkey "$key" -keyform DER -rawin -in SHA256SUMS -out "$RUNNER_TEMP/SHA256SUMS.bin"
+          openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/update-key.pub" -keyform DER -rawin \
+            -in SHA256SUMS -sigfile "$RUNNER_TEMP/SHA256SUMS.bin"
+          { base64 -w0 "$RUNNER_TEMP/SHA256SUMS.bin"; printf '\n'; } > SHA256SUMS.sig
+          [ "$(wc -c < SHA256SUMS.sig)" = 89 ]
+          echo "Signed SHA256SUMS with the trusted key $public."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: history
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Release notes from commit messages
+        # The same list shows in the app's update prompt. Compared with the previous build-N tag.
+        run: |
+          cd history
+          prev="$(git describe --tags --abbrev=0 --match 'build-*' HEAD 2>/dev/null || true)"
+          git log "${prev:+$prev..}HEAD" --no-merges --pretty='- %s' -n 60 \
+            | grep -viE '^- (merge|wip|bump )' > ../release-notes.md || true
+          [ -s ../release-notes.md ] || echo '- Maintenance release' > ../release-notes.md
+          cat ../release-notes.md
       - name: Publish verified build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -153,11 +234,29 @@ jobs:
             echo 'A newer commit is on main; its successful build will publish instead.'
             exit 0
           fi
+          # The tag stays build-N: the in-app updater reads the build number from it.
           tag="build-$GITHUB_RUN_NUMBER"
           build="$((1000 + GITHUB_RUN_NUMBER))"
           version="$(tr -cd '0-9.' < ../meta/VERSION)"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" \
-            --title "{{APP_NAME}} $version · Build $build" \
-            --notes "Build $build from $GITHUB_SHA. Checksums, crash symbols, and build provenance are attached."
-          gh release upload "$tag" {{APP_NAME}}.dmg {{APP_NAME}}.zip {{APP_NAME}}.dSYM.zip SHA256SUMS --clobber
+          {
+            echo "## What's new"
+            echo
+            cat ../release-notes.md
+            printf '\n\n---\nBuild %s from %s. Checksums, matching crash symbols and build provenance are attached (verify with: gh attestation verify {{APP_NAME}}.zip --repo %s).\n' "$build" "$GITHUB_SHA" "$GH_REPO"
+          } > ../notes.md
+          if gh release view "$tag" --json isDraft --jq .isDraft > existing-draft 2>/dev/null; then
+            if [ "$(cat existing-draft)" = false ]; then
+              echo 'This run already published its release.'
+              exit 0
+            fi
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" \
+              --title "{{APP_NAME}} $version · Build $build" \
+              --notes-file ../notes.md
+          fi
+          assets=({{APP_NAME}}.dmg {{APP_NAME}}.zip {{APP_NAME}}.dSYM.zip SHA256SUMS)
+          # Optional one-line installer (TruongCleaner ships scripts/install.sh in dist/).
+          if [ -f install.sh ]; then assets+=(install.sh); fi
+          if [ -f SHA256SUMS.sig ]; then assets+=(SHA256SUMS.sig); fi
+          gh release upload "$tag" "${assets[@]}" --clobber
           gh release edit "$tag" --draft=false --latest

@@ -1,6 +1,6 @@
 # Codex Dark Studio
 
-**Used by:** `TruongPaper`, `TruongPhoto`, `TruongSync`, `TruongStream`
+**Used by:** `TruongPaper`, `TruongPhoto`, `TruongSync`, `TruongStream`, `TruongClips`
 
 A dark-only, neutral-gray desktop studio aesthetic inspired by Codex / Apple pro tools. Zero saturated chrome — color is reserved strictly for media previews and muted semantic status pills (green ok, warm amber warning, muted red error, soft blue info).
 
