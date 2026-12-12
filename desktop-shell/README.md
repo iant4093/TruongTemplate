@@ -1,6 +1,6 @@
 # Desktop Shell, Security & OS Helpers (Tauri 2)
 
-Reusable cross-platform desktop boilerplate shared across `TruongPaper`, `TruongPhoto`, `TruongSync`, and `TruongStream`.
+Reusable cross-platform desktop boilerplate shared across the Tauri apps (`TruongPaper`, `TruongPhoto`, `TruongSync`, `TruongStream`, and `TruongClips`; `TruongFlix` for the updater and power helpers).
 
 ## Contents
 

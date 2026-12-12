@@ -1,6 +1,6 @@
 # Repository Hygiene & Agent Rules
 
-Copy this file into a new repository as `AGENTS.md` (or add to your project instructions) to keep every repo clean and consistent.
+Paste this into your project instructions (agent files like `AGENTS.md` and `CLAUDE.md` stay out of git) to keep every repo clean and consistent.
 
 ## Documentation Rule — `README.md` Only
 
@@ -12,10 +12,21 @@ Copy this file into a new repository as `AGENTS.md` (or add to your project inst
 
 Never commit any of the following to a repository — keep them local and untracked (see `gitignore.template`):
 
-- **Local agent artifacts & planning files:** `PLAN.md`, `TODO.md`, `NOTES.md`, `START_HERE.md`, `.gemini/`, `.claude/`, `.cursor/`, `Evidence/`, `TestWork/`, `scratch/`.
+- **Local agent artifacts & planning files:** `PLAN.md`, `TODO.md`, `NOTES.md`, `START_HERE.md`, `AGENTS.md`, `CLAUDE.md`, `.kiro/`, `.gemini/`, `.claude/`, `.cursor/`, `Evidence/`, `TestWork/`, `scratch/`.
 - **Non-CI test, debug, and spike scripts:** one-off reproduction scripts, manual benchmarks, local smoke harnesses, prototypes, or ad-hoc data fixtures not run by CI.
 - **Temporary work & build outputs:** `tmp/`, `temp/`, `*.log`, `*.part`, `dist/`, `build/`, `target/`, `node_modules/`, downloaded sidecar binaries, and local SQLite/state files.
 - **Secrets & credentials:** `.env*`, signing keys (`*.key`, `*.p12`, `*.pem`), OAuth tokens, and `rclone.conf`.
+
+## Built for Long-Term Use
+
+Apps run for weeks and hold years of data, so every app follows these rules:
+
+- **Bound everything that grows:** logs rotate with a size cap, caches and thumbnails have a size or count limit, and run or history lists keep a fixed number of entries.
+- **Clean up after work:** temp files, partial downloads and scratch folders are removed when a job finishes or fails, and leftovers are swept on the next launch.
+- **Stay idle when hidden:** no polling, timers or animation while a window is closed or minimized; wake on events instead.
+- **Scale with the library:** list and grid views are virtualized, large scans are paged or streamed, and heavy work runs off the UI thread.
+- **Menu bar popovers show everywhere:** tray/menu bar panels must also open over full-screen apps on macOS.
+- **Releases are automatic:** CI signs and publishes from `main`; never add a manual signing step.
 
 ## Pre-Commit Check
 

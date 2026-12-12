@@ -7,6 +7,8 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
 - [`tauri/updater.rs`](./tauri/updater.rs) — Tauri 2 Rust commands (`check_update_feed`, `install_native_update`) with live byte-progress events, concurrent-install locking, active-job quiesce/cancel before bundle swap, and a macOS Dock-safe `relaunch_after_update` helper (waits for the old PID to exit before running plain `/usr/bin/open` without `-n`, preventing duplicate Dock icons).
 - [`tauri/UpdateSettingsCard.tsx`](./tauri/UpdateSettingsCard.tsx) — React settings card (Codex Dark styled) showing current version, GitHub Releases link, release notes, download percentage, and **Download & Install Update**.
 - [`macos-swift/UpdateChecker.swift`](./macos-swift/UpdateChecker.swift) — Native macOS SwiftUI `@Observable` GitHub Releases checker (`releases/latest`, `build-N` tag comparison, ephemeral URLSession, daily auto-check, dismissible banner).
+- [`macos-swift/SignedInstall/`](./macos-swift/SignedInstall/) — Signed in-place installer used by TruongCleaner: downloads `SHA256SUMS`, `SHA256SUMS.sig` and the `.zip` only from this repo's release URLs, verifies the Ed25519 signature against the keys in `UpdateTrust.swift` and every file hash, unpacks exactly one `.app`, swaps it in place and cleans up leftovers on the next launch.
+- [`macos-swift/release-key.swift`](./macos-swift/release-key.swift) — One-time key tool: `generate` keeps the Ed25519 key in the login Keychain, `public` prints the key for `UpdateTrust.swift`, `setup-ci` stores it as the `UPDATE_SIGNING_KEY` secret so CI signs every release (no manual signing).
 
 ## Setup (Tauri 2)
 
@@ -20,3 +22,9 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
    ```
 3. Store the **private** key file contents in GitHub Actions secret `TAURI_SIGNING_PRIVATE_KEY` (used by `ci-cd/tauri-desktop/ci.yml`).
 4. Keep `updater` and `process` permissions **out** of `capabilities/main.json` — all update checks, downloads, and restarts go through the two Rust commands in `updater.rs`.
+
+## Setup (native macOS Swift)
+
+1. Copy `macos-swift/SignedInstall/` into the app's package and `macos-swift/release-key.swift` into `scripts/`, then replace `{{APP_NAME}}`, `{{BUNDLE_ID}}`, `{{GITHUB_OWNER}}` and `{{REPO_NAME}}`.
+2. Run `swift scripts/release-key.swift generate`, paste the output of `swift scripts/release-key.swift public` into `UpdateTrust.productionPublicKeys`.
+3. Run `swift scripts/release-key.swift setup-ci` once. From then on `ci-cd/apple-native/ci-macos.yml` signs `SHA256SUMS` on every release from `main`; there is no manual signing step.
