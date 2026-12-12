@@ -28,6 +28,15 @@ Apps run for weeks and hold years of data, so every app follows these rules:
 - **Menu bar popovers show everywhere:** tray/menu bar panels must also open over full-screen apps on macOS.
 - **Releases are automatic:** CI signs and publishes from `main`; never add a manual signing step.
 
+## Security Basics
+
+- **Local servers answer only this computer:** bind to `127.0.0.1`, reject any `Host` that isn't `127.0.0.1` or `localhost`, and never send `Access-Control-Allow-Origin: *`.
+- **Pin every download a build ships:** check bundled tools (ffmpeg, AI runtimes) against a SHA-256 hash before extracting, in the installer build and in CI alike.
+- **Act only on well-formed app links:** check a custom URL scheme's host and parameters before it can stop or change anything.
+- **Ask for only what's used:** declare only the OS permissions the app actually requests, and gate anything that runs a program behind a stored, per-file approval.
+- **Keep public CI logs clean:** mask encoded tokens with `::add-mask::` and never print private repo names, paths or file lists.
+- **Keep dependencies patched:** update packages flagged by `cargo audit` / `npm audit` during reviews.
+
 ## Pre-Commit Check
 
 Before every commit or push:
