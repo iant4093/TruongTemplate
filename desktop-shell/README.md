@@ -41,6 +41,12 @@ document.addEventListener('contextmenu', (event) => {
 });
 ```
 
+## Sidebar layout
+
+Every desktop app with a sidebar ends it the same way, top to bottom: the app's own nav items, a `.sidebar-spacer`, the `<StatusBanner />`, one status tile, then Settings as the last item at the bottom left. Settings never sits in the middle of the list.
+
+The status tile is a `<button className="sidebar-resources">` (add `is-active` while its panel or view is open) holding two or three `.resource-row` lines, such as a connection dot and a count. It uses the outlined, rounded tile from `styling/codex-dark/theme.css`; don't restyle it per app.
+
 ## Settings shortcut
 
 Every app opens Settings with Command+comma on a Mac and Ctrl+comma on Windows. Add this in `App.tsx`, with the app's own way of showing Settings:

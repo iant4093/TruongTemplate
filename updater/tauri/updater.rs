@@ -190,6 +190,21 @@ pub async fn install_native_update<S: UpdaterAppState>(
     relaunch_after_update(&app);
 }
 
+/// Call once at startup with the same data dir the installer used. Returns true when this launch
+/// is the relaunch after an in-app update, so the app shows and focuses its main window even if it
+/// was started with `--autostart` (Windows passes the old launch arguments to the new copy, and
+/// macOS can open it behind other apps). The marker is removed, and a marker older than 30 minutes
+/// is ignored, so later login starts stay hidden.
+pub fn take_post_update_marker(data_dir: &std::path::Path) -> bool {
+    let path = data_dir.join("post_update_relaunch");
+    let fresh = std::fs::metadata(&path)
+        .and_then(|meta| meta.modified())
+        .ok()
+        .and_then(|modified| modified.elapsed().ok())
+        .is_some_and(|age| age < std::time::Duration::from_secs(30 * 60));
+    std::fs::remove_file(&path).is_ok() && fresh
+}
+
 /// Restarts the app after installing an update without spawning a duplicate macOS Dock icon.
 ///
 /// Tauri's built-in `app.restart()` runs `/usr/bin/open -n <bundle>` *before* the old process

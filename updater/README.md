@@ -25,6 +25,7 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
 4. Keep `updater` and `process` permissions **out** of `capabilities/main.json` — all update checks, downloads, and restarts go through the two Rust commands in `updater.rs`. Don't add the JS `@tauri-apps/plugin-updater` / `plugin-process` packages or the Rust `tauri-plugin-process` crate.
 5. Download and verify **before** stopping anything: only after the bytes are in hand stop background work (jobs, sidecars, camera sessions, wallpaper hosts), then install and relaunch. A failed download must leave the app running as it was.
 6. Render `<UpdateNotice>` once near the root of the main window (hide it while Settings is open), and listen for `desktop-update-progress` in the Settings card for the download bar.
+7. Open the window after an update. In `setup`, call `take_post_update_marker(&data_dir)` before deciding whether to start hidden: when it returns true, ignore `--autostart` and run the main window's `unminimize`, `show` and `set_focus`. A normal login start still stays hidden.
 
 ## Setup (native macOS Swift)
 
