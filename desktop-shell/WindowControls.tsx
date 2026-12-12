@@ -43,6 +43,27 @@ const Glyph: React.FC<{ kind: 'minimize' | 'maximize' | 'restore' | 'close' }> =
 let sharedMaximized = false;
 const listeners = new Set<(m: boolean) => void>();
 let initialized = false;
+let syncSeq = 0;
+
+function syncWindowState(): void {
+  // Resize events arrive in bursts; only the newest answer may update the classes.
+  const seq = ++syncSeq;
+  try {
+    const win = getCurrentWindow();
+    void Promise.all([
+      win.isMaximized().catch(() => false),
+      win.isFullscreen().catch(() => false),
+    ]).then(([m, fs]) => {
+      if (seq !== syncSeq) return;
+      sharedMaximized = m;
+      document.documentElement.classList.toggle('is-maximized', m);
+      document.documentElement.classList.toggle('is-fullscreen', fs);
+      listeners.forEach((fn) => fn(m));
+    });
+  } catch {
+    // ignore
+  }
+}
 
 /**
  * Keeps `html.is-maximized` and `html.is-fullscreen` in sync with native Tauri window state
@@ -51,25 +72,9 @@ let initialized = false;
 export function ensureWindowStateWatcher(): void {
   if (initialized || !isTauri()) return;
   initialized = true;
-  const sync = () => {
-    try {
-      const win = getCurrentWindow();
-      void Promise.all([
-        win.isMaximized().catch(() => false),
-        win.isFullscreen().catch(() => false),
-      ]).then(([m, fs]) => {
-        sharedMaximized = m;
-        document.documentElement.classList.toggle('is-maximized', m);
-        document.documentElement.classList.toggle('is-fullscreen', fs);
-        listeners.forEach((fn) => fn(m));
-      });
-    } catch {
-      // ignore
-    }
-  };
-  sync();
+  syncWindowState();
   try {
-    void getCurrentWindow().onResized(sync).catch(() => {});
+    void getCurrentWindow().onResized(syncWindowState).catch(() => {});
   } catch {
     // ignore
   }
