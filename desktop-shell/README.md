@@ -28,6 +28,35 @@ Register `tauri_plugin_single_instance` as the **first** plugin so a second laun
 
 Create heavy app state inside `.setup()` (`app.manage(...)`), not before the builder, so the second copy never opens GPU, device or database handles.
 
+## Right-click menu
+
+The web view has its own right-click menu (Reload, Back, Print, and Inspect on Windows). Replace it with the app's own menu, or at least block it outside text boxes in `main.tsx`, so a stray Reload never drops the user's work:
+
+```ts
+document.addEventListener('contextmenu', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+  event.preventDefault();
+});
+```
+
+## Release build settings
+
+Put this in the workspace `Cargo.toml` so installers are small and fast. Keep `panic = "unwind"` only if the app catches panics (`catch_unwind`) to keep running; otherwise use `"abort"`.
+
+```toml
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = 3
+panic = "abort"
+strip = true
+
+# Proc-macros are dlopen'ed at compile time; stripping them breaks loading on macOS.
+[profile.release.build-override]
+strip = false
+```
+
 ## Mac and Windows parity
 
 Both builds should read like native apps on their own OS:
