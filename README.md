@@ -31,6 +31,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   ├── Dropdown.tsx                Shared select menu (type-to-jump, keyboard, portaled) + escapeStack.ts
 │   ├── tauri.conf.template.json    Locked-down Tauri 2 config (CSP, ad-hoc signing, scoped shell.open, updater)
 │   ├── capabilities.main.template.json  Least-privilege Tauri 2 window ACL starter
+│   ├── uninstall.rs                Clean uninstall: remove login items and helpers, keep or delete app data
 │   ├── power.rs                    Cross-platform RAII SleepGuard (caffeinate / PowerCreateRequest) + battery check
 │   ├── tray_popover.rs             Menu bar / tray popover that also opens over full-screen Mac apps
 │   ├── mini-view/                  The tray icon's mini view frame (status, scrolling body, Open / Quit)
