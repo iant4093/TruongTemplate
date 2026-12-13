@@ -8,6 +8,7 @@ Reusable cross-platform desktop boilerplate shared across the Tauri apps (`Truon
 - [`tray_popover.rs`](./tray_popover.rs) — Menu bar / system tray popover from TruongPhoto: lazy window, placed beside the icon on any taskbar edge and monitor, hides on blur (Windows click quirks debounced), closes its WebView after a minute hidden, and on macOS opens over full-screen apps (`CanJoinAllSpaces | FullScreenAuxiliary`, status-bar level).
 - [`mini-view/`](./mini-view) — The mini view every tray app shows from its menu bar / tray icon, in the `tray_popover.rs` window: `MiniView` frame (icon, name, status badge, a scrolling body whose scroll bar never touches text or the card edge, the app's own buttons, then Open and Quit), `MiniRow` / `MiniActions`, and `useMiniViewVisibility` so live updates run only while it is on screen. `tray.html` and `tray-main.tsx` are the popover's own page. Styles are the `.mini-view*` rules in `styling/codex-dark/theme.css`.
 - [`installer/`](./installer) — The branded Windows installer every app ships: `installer.nsh` (dark welcome, finish and header in the apps' colors, icon on the right of the header) and `make-installer-art.py`, which draws each app's `sidebar.bmp` and `header.bmp` from its name, tagline and icon.
+- [`uninstall.rs`](./uninstall.rs) — Clean uninstall: `--uninstall-cleanup` / `--delete-data` handling for `main.rs`, and helpers to remove login items, Run values, LaunchAgents, saved sign-ins and data folders while keeping the user's own files. The uninstaller and TruongLauncher run it; see [Uninstall and app data](#uninstall-and-app-data).
 - [`tauri.conf.template.json`](./tauri.conf.template.json) — Locked-down Tauri 2 config: `withGlobalTauri: false`, strict CSP, ad-hoc macOS signing (`"-"`), scoped `shell.open` regex, and signed GitHub Releases `updater` plugin config.
 - [`capabilities.main.template.json`](./capabilities.main.template.json) — Least-privilege Tauri 2 ACL starter: explicit window permissions, `autostart:default`, `dialog:allow-open`, `shell:allow-open`, and explicit per-command allow entries (no raw frontend `updater` or `process` permissions).
 - [`ErrorBoundary.tsx`](./ErrorBoundary.tsx) — App-wide crash screen ("Something went wrong", Try Again, Reload) wrapped around `<App />` in `main.tsx`, so a render error never leaves a blank window. Styled only with the shared `--surface-*`, `--border` and `--text-*` variables and `.button` classes.
@@ -173,3 +174,38 @@ Every Windows app ships the same dark, branded installer instead of Tauri's plai
 ```
 
 Run the script again after changing the app's icon or tagline. Keep `installMode` and the updater's `windows.installMode` as they are; changing either changes where the app installs and how updates run.
+
+## Uninstall and app data
+
+Uninstalling an app leaves nothing running and nothing registered, keeps the user's settings and library unless they ask to delete them, and never touches their own files.
+
+- **Kept by default:** settings, the library database, caches and sign-ins, so a reinstall picks up where it left off.
+- **Deleted on request:** Windows' uninstaller has a "Delete app data" checkbox (Tauri's own, unchecked by default). On Mac, apps go to the Trash by hand, so TruongLauncher's uninstall with "Also delete data" is the full clean-up. Either one removes everything the app created.
+- **Always removed:** anything that keeps running or registers itself: login items, helpers and daemons, LaunchAgents, AutoPlay or file handlers, drivers, scheduled tasks.
+- **Never deleted:** the user's own files, such as photos, clips, exports and synced folders, even with "Delete app data". If one of them lives inside the data folder (phone uploads), keep that folder.
+
+How it works:
+
+1. Copy `uninstall.rs` to `src-tauri/src/`, add `mod uninstall;` to `main.rs` and call it before anything else, so no window, tray icon or single-instance hand-off starts:
+
+```rust
+fn main() {
+    if let Some(cleanup) = uninstall::requested() {
+        uninstall::run(cleanup);
+        return;
+    }
+    app_lib::run();
+}
+```
+
+2. Fill in `run()`: undo every registration the app makes (start from the code that turns each one on, and call its "off" path), and under `delete_data` remove data the app keeps outside the folders named after its identifier, with `remove_dir_keeping` for folders that hold the user's files. The identifier folders (`%APPDATA%` / `%LOCALAPPDATA%\<identifier>`, `~/Library/Application Support/<identifier>`, Caches, WebKit, Preferences) are removed by the uninstaller and the launcher, so `run()` doesn't need to. Every step is best effort; never fail or show UI.
+3. `installer/installer.nsh` already runs the app with `--uninstall-cleanup` (plus `--delete-data` when the box is ticked) before the files go, removes the login item's Task Manager entry, and skips both during auto-updates. `/DELETEAPPDATA` ticks the box for a silent uninstall.
+4. Add the marker to `src-tauri/Info.plist` (create it with just this key if the app has none), so TruongLauncher knows the Mac app understands the flag; older builds would open a window instead:
+
+```xml
+<key>TruongUninstallCleanup</key>
+<true/>
+```
+
+5. Add any data folder outside the identifier folders to the app's `extra_data` in TruongLauncher's catalog, with the folders to keep.
+
