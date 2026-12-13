@@ -27,6 +27,8 @@ interface UpdateSettingsCardProps {
   currentVersion: string;
   releasesUrl: string;
   onError?: (err: unknown, context: string) => void;
+  /** Show the "Install updates automatically" toggle. Only for apps that wired up `auto_update.rs`. */
+  autoUpdate?: boolean;
 }
 
 function formatBytes(bytes: number): string {
@@ -36,6 +38,37 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 }
 
+/** The optional automatic-update toggle and its status line. */
+const AutoUpdateRow: React.FC<{
+  appName: string;
+  onError?: (err: unknown, context: string) => void;
+}> = ({ appName, onError }) => {
+  const autoUpdate = useAutoUpdate(onError);
+  const autoUpdateLine = describeAutoUpdate(autoUpdate.status);
+  return (
+    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+      <label className="toggle-row" style={{ marginBottom: 0 }}>
+        <div>
+          <div>{AUTO_UPDATE_LABEL}</div>
+          <div className="toggle-description">{autoUpdateDescription(appName)}</div>
+        </div>
+        <input
+          type="checkbox"
+          className="toggle-switch"
+          disabled={!autoUpdate.status}
+          checked={autoUpdate.status?.enabled ?? false}
+          onChange={(e) => void autoUpdate.setEnabled(e.target.checked)}
+        />
+      </label>
+      {autoUpdateLine && (
+        <div className="muted" style={{ fontSize: 12, marginTop: 4 }} role="status">
+          {autoUpdateLine}
+        </div>
+      )}
+    </div>
+  );
+};
+
 /**
  * Drop-in Codex Dark settings card for checking and installing signed GitHub Releases updates.
  */
@@ -44,13 +77,12 @@ export const UpdateSettingsCard: React.FC<UpdateSettingsCardProps> = ({
   currentVersion,
   releasesUrl,
   onError,
+  autoUpdate = false,
 }) => {
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [status, setStatus] = useState<UpdateFeedStatus | null>(null);
   const [progress, setProgress] = useState<UpdateProgressPayload | null>(null);
-  const autoUpdate = useAutoUpdate(onError);
-  const autoUpdateLine = describeAutoUpdate(autoUpdate.status);
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
@@ -122,26 +154,7 @@ export const UpdateSettingsCard: React.FC<UpdateSettingsCardProps> = ({
           </div>
         </div>
 
-        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-          <label className="toggle-row" style={{ marginBottom: 0 }}>
-            <div>
-              <div>{AUTO_UPDATE_LABEL}</div>
-              <div className="toggle-description">{autoUpdateDescription(appName)}</div>
-            </div>
-            <input
-              type="checkbox"
-              className="toggle-switch"
-              disabled={!autoUpdate.status}
-              checked={autoUpdate.status?.enabled ?? false}
-              onChange={(e) => void autoUpdate.setEnabled(e.target.checked)}
-            />
-          </label>
-          {autoUpdateLine && (
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }} role="status">
-              {autoUpdateLine}
-            </div>
-          )}
-        </div>
+        {autoUpdate && <AutoUpdateRow appName={appName} onError={onError} />}
 
         {status && (
           <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
