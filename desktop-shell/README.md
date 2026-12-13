@@ -6,6 +6,7 @@ Reusable cross-platform desktop boilerplate shared across the Tauri apps (`Truon
 
 - [`WindowControls.tsx`](./WindowControls.tsx) — Custom Windows 11 caption buttons (`46×32px` minimize / maximize-restore / `#c42b1c` close-to-tray, with Windows' own Minimize / Maximize / Restore Down / Close tooltips) and shared `is-maximized` / `is-fullscreen` root class watcher (pairs with `styling/codex-dark/theme.css`).
 - [`tray_popover.rs`](./tray_popover.rs) — Menu bar / system tray popover from TruongPhoto: lazy window, placed beside the icon on any taskbar edge and monitor, hides on blur (Windows click quirks debounced), closes its WebView after a minute hidden, and on macOS opens over full-screen apps (`CanJoinAllSpaces | FullScreenAuxiliary`, status-bar level).
+- [`mini-view/`](./mini-view) — The mini view every tray app shows from its menu bar / tray icon, in the `tray_popover.rs` window: `MiniView` frame (icon, name, status badge, a scrolling body whose scroll bar never touches text or the card edge, the app's own buttons, then Open and Quit), `MiniRow` / `MiniActions`, and `useMiniViewVisibility` so live updates run only while it is on screen. `tray.html` and `tray-main.tsx` are the popover's own page. Styles are the `.mini-view*` rules in `styling/codex-dark/theme.css`.
 - [`tauri.conf.template.json`](./tauri.conf.template.json) — Locked-down Tauri 2 config: `withGlobalTauri: false`, strict CSP, ad-hoc macOS signing (`"-"`), scoped `shell.open` regex, and signed GitHub Releases `updater` plugin config.
 - [`capabilities.main.template.json`](./capabilities.main.template.json) — Least-privilege Tauri 2 ACL starter: explicit window permissions, `autostart:default`, `dialog:allow-open`, `shell:allow-open`, and explicit per-command allow entries (no raw frontend `updater` or `process` permissions).
 - [`ErrorBoundary.tsx`](./ErrorBoundary.tsx) — App-wide crash screen ("Something went wrong", Try Again, Reload) wrapped around `<App />` in `main.tsx`, so a render error never leaves a blank window. Styled only with the shared `--surface-*`, `--border` and `--text-*` variables and `.button` classes.
@@ -121,3 +122,32 @@ Both builds should read like native apps on their own OS:
 - Give each OS its own shortcuts (Control-Command-F and F11 for full screen; Cmd vs Ctrl).
 - List screens, cameras and audio devices with the same friendly names on both ("Screen 1 (Main)"), keeping the OS id underneath.
 - If the page handles file drops itself, build the window with `.disable_drag_drop_handler()` so Windows passes the files to the page.
+
+## Mini view from the tray icon
+
+Every desktop app with a menu bar / tray icon opens a small mini view on a left click and keeps its menu on a right click. Only the rows and buttons inside differ per app.
+
+1. Copy `tray_popover.rs` into `src-tauri/src/`, set `{{APP_NAME}}`, `POPOVER_URL` to `tray.html`, and the height to fit the content without scrolling.
+2. In the tray builder: `.show_menu_on_left_click(false)` and, in `on_tray_icon_event`, call `tray_popover::toggle_tray_popover(app, rect)` on a left-button `Up` click.
+3. Copy `mini-view/tray.html` to the app root, `tray-main.tsx` and `MiniView.tsx` to `src/tray/`, and write `src/tray/TrayApp.tsx` with `<MiniView>`. Add the page to Vite: `build.rollupOptions.input = { main: resolve(__dirname, 'index.html'), tray: resolve(__dirname, 'tray.html') }`.
+4. Add `src-tauri/capabilities/tray.json` for the popover window only:
+
+```json
+{
+  "identifier": "tray",
+  "windows": ["tray-popover"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "allow-show-main-window",
+    "allow-quit-app"
+  ]
+}
+```
+
+5. macOS needs `"macOSPrivateApi": true` (transparent window) and `objc2` / `objc2-app-kit` (feature `NSWindow`) so it opens over full-screen apps.
+
+Load data in `useMiniViewVisibility`'s show callback and listen to the app's own events only while shown; never poll while hidden.
+
