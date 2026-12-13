@@ -33,7 +33,8 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   ├── capabilities.main.template.json  Least-privilege Tauri 2 window ACL starter
 │   ├── power.rs                    Cross-platform RAII SleepGuard (caffeinate / PowerCreateRequest) + battery check
 │   ├── tray_popover.rs             Menu bar / tray popover that also opens over full-screen Mac apps
-│   └── mini-view/                  The tray icon's mini view frame (status, scrolling body, Open / Quit)
+│   ├── mini-view/                  The tray icon's mini view frame (status, scrolling body, Open / Quit)
+│   └── installer/                  Branded Windows installer (dark pages, app icon, name and tagline)
 └── ci-cd/
     ├── README.md                   Overview of CI/CD & release conventions
     ├── dependabot.yml              Weekly pinned GitHub Actions updates, grouped into one PR
