@@ -1,7 +1,7 @@
 // The mini view shown when the menu bar / tray icon is clicked (window label `tray-popover`,
 // created by `tray_popover.rs`). Every app uses this frame so the mini views look the same; only
 // the rows and buttons inside differ. Styles: `.mini-view*` in `styling/codex-dark/theme.css`.
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 
