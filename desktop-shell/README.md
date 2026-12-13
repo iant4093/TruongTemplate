@@ -179,9 +179,10 @@ Run the script again after changing the app's icon or tagline. Keep `installMode
 
 Uninstalling an app leaves nothing running and nothing registered, keeps the user's settings and library unless they ask to delete them, and never touches their own files.
 
-- **Kept by default:** settings, the library database, caches and sign-ins, so a reinstall picks up where it left off.
+- **Kept by default:** settings, the library database, sign-ins, and data that takes long to rebuild (thumbnails, face and search data, downloaded models), so a reinstall picks up where it left off.
 - **Deleted on request:** Windows' uninstaller has a "Delete app data" checkbox (Tauri's own, unchecked by default). On Mac, apps go to the Trash by hand, so TruongLauncher's uninstall with "Also delete data" is the full clean-up. Either one removes everything the app created.
 - **Always removed:** anything that keeps running or registers itself: login items, helpers and daemons, LaunchAgents, AutoPlay or file handlers, drivers, scheduled tasks.
+- **Always cleared:** logs and temporary caches (WebView caches, video transcodes, a replay buffer), since they rebuild by themselves and only take up space. `clear_rebuildable` handles the WebView and Mac `Caches` / `Logs` folders; `run()` adds the app's own.
 - **Never deleted:** the user's own files, such as photos, clips, exports and synced folders, even with "Delete app data". If one of them lives inside the data folder (phone uploads), keep that folder.
 
 How it works:
