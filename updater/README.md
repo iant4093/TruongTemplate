@@ -5,6 +5,8 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
 ## Contents
 
 - [`tauri/updater.rs`](./tauri/updater.rs) — Tauri 2 Rust commands (`check_update_feed`, `install_native_update`) with live byte-progress events, concurrent-install locking, active-job quiesce/cancel before bundle swap, and a macOS Dock-safe `relaunch_after_update` helper (waits for the old PID to exit before running plain `/usr/bin/open` without `-n`, preventing duplicate Dock icons).
+- [`tauri/auto_update.rs`](./tauri/auto_update.rs) — The **Install updates automatically** setting (off by default, saved in `auto_update.json`): a timer-only schedule (first check 3 minutes after launch, then every 6 hours) that installs only at a quiet moment — the app's own busy check passes, the window reports nothing running, nobody has touched the keyboard or mouse for 10 minutes (macOS and Windows), and no full-screen game or presentation is running (Windows). A failed version waits 6 hours, also across a restart. Commands: `get_auto_update`, `set_auto_update`, `set_auto_update_busy`; status goes out as `auto-update-status`.
+- [`tauri/autoUpdate.ts`](./tauri/autoUpdate.ts) — `useAutoUpdate` (the toggle and its status line), `useAutoUpdateBusy` (tell the app an edit or upload is running in the window) and the shared wording. Does nothing outside the desktop app, so browser previews and tests need no mock.
 - [`tauri/UpdateSettingsCard.tsx`](./tauri/UpdateSettingsCard.tsx) — React settings card (Codex Dark styled) showing current version, GitHub Releases link, release notes, download percentage, and **Download & Install Update**.
 - [`tauri/UpdateNotice.tsx`](./tauri/UpdateNotice.tsx) — `useAutoUpdateCheck` + `UpdateNotice`: checks 45 seconds after launch and then twice a day, stops once an update is found, and shows a small "App X is available" notice with **View** (opens Settings) and dismiss. Errors stay quiet; the Settings check shows them. Installing stays the user's choice.
 - [`macos-swift/UpdateChecker.swift`](./macos-swift/UpdateChecker.swift) — Native macOS SwiftUI `@Observable` GitHub Releases checker (`releases/latest`, `build-N` tag comparison, ephemeral URLSession, daily auto-check, dismissible banner).
@@ -25,10 +27,23 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
 4. Keep `updater` and `process` permissions **out** of `capabilities/main.json` — all update checks, downloads, and restarts go through the two Rust commands in `updater.rs`. Don't add the JS `@tauri-apps/plugin-updater` / `plugin-process` packages or the Rust `tauri-plugin-process` crate.
 5. Download and verify **before** stopping anything: only after the bytes are in hand stop background work (jobs, sidecars, camera sessions, wallpaper hosts), then install and relaunch. A failed download must leave the app running as it was.
 6. Render `<UpdateNotice>` once near the root of the main window (hide it while Settings is open), and listen for `desktop-update-progress` in the Settings card for the download bar.
-7. Open the window after an update. In `setup`, call `take_post_update_marker(&data_dir)` before deciding whether to start hidden: when it returns true, ignore `--autostart` and run the main window's `unminimize`, `show` and `set_focus`. A normal login start still stays hidden.
+7. Open the window after an update. In `setup`, call `take_post_update_marker(&data_dir)` before deciding whether to start hidden. `Some(Relaunch::Open)` (the user pressed Install): ignore `--autostart` and run the main window's `unminimize`, `show` and `set_focus`. `Some(Relaunch::Background)` (installed automatically with the window open): `show` only, no focus. `Some(Relaunch::Hidden)` (installed automatically from the tray): stay hidden. `None`: start as usual, so a login start stays hidden.
+8. Automatic updates. Copy `auto_update.rs` next to `updater.rs` and `autoUpdate.ts` into the frontend. In `setup`, after the app state is managed:
+   ```rust
+   let au = auto_update::AutoUpdater::load(&app.path().app_local_data_dir()?);
+   app.manage(std::sync::Arc::clone(&au));
+   auto_update::start(
+       app.handle(),
+       au,
+       auto_update::busy_check(my_busy_reason), // async fn(AppHandle) -> Option<String>
+       auto_update::installer(|app| updater::install_update::<AppState>(app, true)),
+   );
+   ```
+   `my_busy_reason` returns a short reason ("A recording is in progress") while anything a restart would cut short is running: recordings, exports, imports, uploads, syncs, downloads, a camera another app is using. Keep it cheap; it runs only while an update waits. Register the three `auto_update::*` commands, add them to `build.rs` and `capabilities/main.json`, and keep the setting in the Settings update section (`UpdateSettingsCard` already shows it). The schedule does nothing in debug builds.
 
 ## Setup (native macOS Swift)
 
 1. Copy `macos-swift/SignedInstall/` into the app's package and `macos-swift/release-key.swift` into `scripts/`, then replace `{{APP_NAME}}`, `{{BUNDLE_ID}}`, `{{GITHUB_OWNER}}` and `{{REPO_NAME}}`.
 2. Run `swift scripts/release-key.swift generate`, paste the output of `swift scripts/release-key.swift public` into `UpdateTrust.productionPublicKeys`.
 3. Run `swift scripts/release-key.swift setup-ci` once. From then on `ci-cd/apple-native/ci-macos.yml` signs `SHA256SUMS` on every release from `main`; there is no manual signing step.
+4. Automatic updates follow the Tauri rules above: an **Install updates automatically** toggle next to the check toggle, off by default, signed builds only. A timer-only loop in the update checker installs when the app's `isBusy` is false and `CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)` is at least 10 minutes, relaunches with `NSWorkspace.OpenConfiguration.activates = false`, and remembers a failed build in `UserDefaults` for 6 hours. TruongCleaner's `UpdateChecker.swift` is the reference.

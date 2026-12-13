@@ -3,6 +3,12 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { open as openShellUrl } from '@tauri-apps/plugin-shell';
 import { Download, ExternalLink, RefreshCw } from 'lucide-react';
+import {
+  AUTO_UPDATE_LABEL,
+  autoUpdateDescription,
+  describeAutoUpdate,
+  useAutoUpdate,
+} from './autoUpdate';
 
 export interface UpdateFeedStatus {
   available: boolean;
@@ -43,6 +49,8 @@ export const UpdateSettingsCard: React.FC<UpdateSettingsCardProps> = ({
   const [installing, setInstalling] = useState(false);
   const [status, setStatus] = useState<UpdateFeedStatus | null>(null);
   const [progress, setProgress] = useState<UpdateProgressPayload | null>(null);
+  const autoUpdate = useAutoUpdate(onError);
+  const autoUpdateLine = describeAutoUpdate(autoUpdate.status);
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
@@ -112,6 +120,27 @@ export const UpdateSettingsCard: React.FC<UpdateSettingsCardProps> = ({
               <RefreshCw size={14} /> {checking ? 'Checking…' : 'Check for Updates'}
             </button>
           </div>
+        </div>
+
+        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+          <label className="toggle-row" style={{ marginBottom: 0 }}>
+            <div>
+              <div>{AUTO_UPDATE_LABEL}</div>
+              <div className="toggle-description">{autoUpdateDescription(appName)}</div>
+            </div>
+            <input
+              type="checkbox"
+              className="toggle-switch"
+              disabled={!autoUpdate.status}
+              checked={autoUpdate.status?.enabled ?? false}
+              onChange={(e) => void autoUpdate.setEnabled(e.target.checked)}
+            />
+          </label>
+          {autoUpdateLine && (
+            <div className="muted" style={{ fontSize: 12, marginTop: 4 }} role="status">
+              {autoUpdateLine}
+            </div>
+          )}
         </div>
 
         {status && (

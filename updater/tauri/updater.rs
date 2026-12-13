@@ -91,13 +91,22 @@ pub async fn check_update_feed(app: AppHandle) -> Result<UpdateFeedStatus, Strin
 
 /// Downloads, verifies signature, quiesces active jobs, installs, and restarts the app.
 #[tauri::command]
-pub async fn install_native_update<S: UpdaterAppState>(
-    app: AppHandle,
-    state: State<'_, S>,
-) -> Result<(), String> {
+pub async fn install_native_update<S: UpdaterAppState>(app: AppHandle) -> Result<(), String> {
+    install_update::<S>(app, false).await
+}
+
+/// The install behind the Settings button (`auto` false) and automatic updates (`auto` true, see
+/// `auto_update.rs`). An automatic update checks that it can finish on its own before
+/// downloading, checks again after the download that nothing started (returning a
+/// `BUSY_ERROR_PREFIX` error so it waits instead of failing), and reopens the app as it was.
+pub async fn install_update<S: UpdaterAppState>(app: AppHandle, auto: bool) -> Result<(), String> {
+    let state: State<'_, S> = app.state::<S>();
     let Some(_update_guard) = state.try_lock_update() else {
         return Err("An update installation is already in progress.".into());
     };
+    if auto {
+        crate::auto_update::can_install_unattended(&app)?;
+    }
 
     let exit_handle = app.clone();
     let updater = app
@@ -120,8 +129,7 @@ pub async fn install_native_update<S: UpdaterAppState>(
         return Err("No update available.".to_string());
     };
 
-    let marker_path = state.data_dir().join("post_update_relaunch");
-    let marker_for_finish = marker_path.clone();
+    let marker_path = state.data_dir().join(POST_UPDATE_MARKER);
 
     let downloaded = Arc::new(AtomicU64::new(0));
     let last_emitted = Arc::new(AtomicU64::new(0));
@@ -130,7 +138,7 @@ pub async fn install_native_update<S: UpdaterAppState>(
     let dl_counter = Arc::clone(&downloaded);
     let emit_counter = Arc::clone(&last_emitted);
 
-    let bytes = match update
+    let bytes = update
         .download(
             move |chunk_len, content_length| {
                 let total_dl =
@@ -151,7 +159,6 @@ pub async fn install_native_update<S: UpdaterAppState>(
                 }
             },
             move || {
-                let _ = std::fs::write(&marker_for_finish, "1");
                 let _ = finish_app.emit(
                     "desktop-update-progress",
                     serde_json::json!({
@@ -163,13 +170,28 @@ pub async fn install_native_update<S: UpdaterAppState>(
             },
         )
         .await
-    {
-        Ok(b) => b,
-        Err(e) => {
-            let _ = std::fs::remove_file(&marker_path);
-            return Err(format!("Failed to download update: {e}"));
+        .map_err(|e| format!("Failed to download update: {e}"))?;
+
+    let hidden = if auto {
+        // Something important may have started during the download.
+        let blocker = match app.try_state::<Arc<crate::auto_update::AutoUpdater>>() {
+            Some(au) => au.blocker(&app).await,
+            None => None,
+        };
+        if let Some(reason) = blocker {
+            return Err(format!("{}{reason}", crate::auto_update::BUSY_ERROR_PREFIX));
         }
+        Some(crate::auto_update::AutoUpdater::relaunch_hidden(&app))
+    } else {
+        None
     };
+    // Tells the next launch how to open (see `take_post_update_marker`).
+    let marker: &[u8] = match hidden {
+        None => b"1",
+        Some(false) => b"background",
+        Some(true) => b"hidden",
+    };
+    let _ = std::fs::write(&marker_path, marker);
 
     // Quiesce new background jobs and stop active workers before replacing the app bundle.
     let _quiesce_guard = state.enter_update_quiesce();
@@ -187,22 +209,42 @@ pub async fn install_native_update<S: UpdaterAppState>(
     }
 
     state.begin_shutdown();
-    relaunch_after_update(&app);
+    relaunch_after_update(&app, hidden.is_some());
 }
 
-/// Call once at startup with the same data dir the installer used. Returns true when this launch
-/// is the relaunch after an in-app update, so the app shows and focuses its main window even if it
-/// was started with `--autostart` (Windows passes the old launch arguments to the new copy, and
+const POST_UPDATE_MARKER: &str = "post_update_relaunch";
+
+/// How the copy that starts after an update opens.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Relaunch {
+    /// The user installed the update: show and focus the main window, even with `--autostart`.
+    Open,
+    /// Installed automatically while the window was open: show it without taking focus.
+    Background,
+    /// Installed automatically while the app sat in the tray: stay there.
+    Hidden,
+}
+
+/// Call once at startup with the same data dir the installer used. `Some` when this launch is the
+/// relaunch after an in-app update (Windows passes the old launch arguments to the new copy, and
 /// macOS can open it behind other apps). The marker is removed, and a marker older than 30 minutes
 /// is ignored, so later login starts stay hidden.
-pub fn take_post_update_marker(data_dir: &std::path::Path) -> bool {
-    let path = data_dir.join("post_update_relaunch");
+pub fn take_post_update_marker(data_dir: &std::path::Path) -> Option<Relaunch> {
+    let path = data_dir.join(POST_UPDATE_MARKER);
     let fresh = std::fs::metadata(&path)
         .and_then(|meta| meta.modified())
         .ok()
         .and_then(|modified| modified.elapsed().ok())
         .is_some_and(|age| age < std::time::Duration::from_secs(30 * 60));
-    std::fs::remove_file(&path).is_ok() && fresh
+    let contents = std::fs::read(&path).unwrap_or_default();
+    if std::fs::remove_file(&path).is_err() || !fresh {
+        return None;
+    }
+    Some(match contents.as_slice() {
+        b"background" => Relaunch::Background,
+        b"hidden" => Relaunch::Hidden,
+        _ => Relaunch::Open,
+    })
 }
 
 /// Restarts the app after installing an update without spawning a duplicate macOS Dock icon.
@@ -213,7 +255,10 @@ pub fn take_post_update_marker(data_dir: &std::path::Path) -> bool {
 /// (`process_group(0)`) that polls until our PID exits, refreshes LaunchServices registration,
 /// and opens the `.app` bundle with plain `/usr/bin/open` (no `-n`) so macOS reuses the pinned
 /// Dock tile cleanly. Non-macOS targets (and dev builds outside a `.app`) fall back to `app.restart()`.
-pub fn relaunch_after_update(app: &AppHandle) -> ! {
+/// `background` (an automatic update) uses `open -g`, so the new copy does not take focus.
+pub fn relaunch_after_update(app: &AppHandle, background: bool) -> ! {
+    #[cfg(not(target_os = "macos"))]
+    let _ = background;
     #[cfg(target_os = "macos")]
     {
         if let Ok(exe) = tauri::process::current_binary(&app.env()) {
@@ -227,13 +272,14 @@ pub fn relaunch_after_update(app: &AppHandle) -> ! {
                                 sleep 0.05; i=$((i + 1)); \
                               done; \
                               /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f \"$app\" >/dev/null 2>&1 || true; \
-                              /usr/bin/open \"$app\"";
+                              if [ \"$3\" = 1 ]; then /usr/bin/open -g \"$app\"; else /usr/bin/open \"$app\"; fi";
                 let spawned = Command::new("/bin/sh")
                     .arg("-c")
                     .arg(script)
                     .arg("--")
                     .arg(&pid)
                     .arg(&bundle_root)
+                    .arg(if background { "1" } else { "0" })
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
