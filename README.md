@@ -15,8 +15,9 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   ├── APP-ICON.md                 Exact #20222B -> #1A1C27 dark slate icon spec & npx tauri icon workflow
 │   └── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
 ├── styling/
-│   ├── codex-dark/                 Neutral dark studio theme (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
+│   ├── codex-dark/                 Neutral dark studio theme + shared motion.css (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
 │   ├── themes/                     10 color themes and the Settings theme picker (web: gray tint + accent; SwiftUI: accent)
+│   ├── motion/                     Motion.swift: shared SwiftUI animations, rolling numbers, done bounce, Reduce Motion
 │   ├── cinema-dark/                10-foot dark media/streaming theme with Tailwind + TV focus rings (TruongFlix)
 │   ├── linen-editorial/            Warm light/dark editorial web theme with zero-flash theme init (Ian Truong Photography)
 │   ├── ios-liquid-glass/           Dark iOS photography/imaging HUD with 44pt Liquid Glass chrome + shared gallery selection (TruongCam, TruongNoiser, TruongScaler)
