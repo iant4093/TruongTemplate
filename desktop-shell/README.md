@@ -239,6 +239,8 @@ settings_file::import_theme_txt(&settings, app.handle());
 app.manage(settings);
 app.manage(log);
 app.manage(data_home::DataFolder(home.root.clone()));
+// The auto-update switch lives at TruongX/auto_update.json; TruongLauncher edits it there.
+let auto_updater = auto_update::AutoUpdater::load(&home.root);
 app.manage(Arc::new(quit::QuitGuard::new(|app| app.exit(0)).busy_when(/* the updater's busy check */)));
 #[cfg(target_os = "macos")]
 quit::install_mac_menu(app.handle())?;
