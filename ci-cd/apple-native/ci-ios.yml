@@ -68,6 +68,8 @@ jobs:
     name: Lint, Mac tests, device build and analysis
     runs-on: xcode-27
     timeout-minutes: 50
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     permissions:
       contents: read
       id-token: write
@@ -77,12 +79,19 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify Xcode and SDK
+        id: version
         run: |
           xcodebuild -version
           sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
           # Raise this when the app's minimum iOS version moves.
           test "${sdk%%.*}" -ge {{MIN_IOS_SDK_MAJOR}}
           printf '{{APP_ENV_PREFIX}}_BUILD_NUMBER=%s\n' "$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          # Version is MAJOR.MINOR from the Xcode project (change those by hand) plus the build run number.
+          # scripts/build.sh passes {{APP_ENV_PREFIX}}_MARKETING_VERSION to xcodebuild as MARKETING_VERSION.
+          base="$(grep -m1 -oE 'MARKETING_VERSION = [0-9]+\.[0-9]+' {{APP_NAME}}.xcodeproj/project.pbxproj | grep -oE '[0-9]+\.[0-9]+$')"
+          test -n "$base"
+          printf '{{APP_ENV_PREFIX}}_MARKETING_VERSION=%s\n' "$base.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "version=$base.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       # Lint and Mac-hosted tests share this job (one Mac instead of two).
       - name: SwiftLint
         run: bash scripts/lint.sh
@@ -144,16 +153,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.device.outputs.version }}
         run: |
           cd dist
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha256sum --check SHA256SUMS
           head_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
           if [ "$head_sha" != "$GITHUB_SHA" ]; then
             echo 'A newer commit is on main; its successful build will publish instead.'
             exit 0
           fi
-          # Build numbers are 1000 + this workflow's run number: never rename ci.yml.
-          tag="build-$GITHUB_RUN_NUMBER"
+          # Tag v<MAJOR.MINOR.run>; the build number underneath is 1000 + run number: never rename ci.yml.
+          tag="v$VERSION"
           if gh release view "$tag" --json isDraft --jq .isDraft > existing-draft 2>/dev/null; then
             if [ "$(cat existing-draft)" = false ]; then
               echo 'This run already published its release.'
@@ -161,8 +172,8 @@ jobs:
             fi
           else
             gh release create "$tag" --draft --target "$GITHUB_SHA" \
-              --title "{{APP_NAME}} · Build $((1000 + GITHUB_RUN_NUMBER))" \
-              --notes "Built from $GITHUB_SHA after SwiftLint, regression tests, Xcode static analysis and workflow security checks. Download {{APP_NAME}}.ipa and sign it with your sideloading tool. This is an unsigned device IPA, not an App Store or TestFlight build. Checksums and matching crash symbols are attached."
+              --title "{{APP_NAME}} $VERSION" \
+              --notes "Build $((1000 + GITHUB_RUN_NUMBER)), built from $GITHUB_SHA after SwiftLint, regression tests, Xcode static analysis and workflow security checks. Download {{APP_NAME}}.ipa and sign it with your sideloading tool. This is an unsigned device IPA, not an App Store or TestFlight build. Checksums and matching crash symbols are attached."
           fi
           gh release upload "$tag" {{APP_NAME}}.ipa {{APP_NAME}}.dSYM.zip SHA256SUMS --clobber
           gh release edit "$tag" --draft=false --latest
