@@ -222,7 +222,7 @@ Every app keeps what it owns in one folder named after its product name, laid ou
 | `cache/` | thumbnails, previews, buffers: anything that rebuilds | same |
 | `logs/errors.log` | errors only, about 1 MB at most | same |
 
-The user's own files (clips, exports, synced folders) stay where they chose. Options an app already keeps in its database stay there. The web view's storage and the window-state plugin's file stay in Tauri's identifier folders.
+The user's own files (clips, exports, synced folders) stay where they chose. Options an app already keeps in its database stay there. On Windows the per-user installer also puts the app itself in `%LOCALAPPDATA%\TruongX`, so uninstall code removes only the entries `data_home::APP_DATA_ENTRIES` lists (`home.remove_app_data`), never the folder. The web view's storage and the window-state plugin's file stay in Tauri's identifier folders.
 
 Wiring, in `setup` before any database opens or helper starts:
 
@@ -272,7 +272,7 @@ fn main() {
 }
 ```
 
-2. Fill in `run()`: undo every registration the app makes (start from the code that turns each one on, and call its "off" path), clear the `data_home.rs` folder's `cache/` and `logs/`, and under `delete_data` remove the `data_home.rs` folder and any data the app keeps outside the folders named after its identifier, with `remove_dir_keeping` for folders that hold the user's files. The identifier folders (`%APPDATA%` / `%LOCALAPPDATA%\<identifier>`, `~/Library/Application Support/<identifier>`, Caches, WebKit, Preferences) are removed by the uninstaller and the launcher, so `run()` doesn't need to. Every step is best effort; never fail or show UI.
+2. Fill in `run()`: undo every registration the app makes (start from the code that turns each one on, and call its "off" path), clear the `data_home.rs` folder's `cache/` and `logs/`, and under `delete_data` call `home.remove_app_data(&[folders of the user's own files])` (never delete that folder as a whole: on Windows it is also the per-user install folder) and remove any data the app keeps outside the folders named after its identifier, with `remove_dir_keeping` for folders that hold the user's files. The identifier folders (`%APPDATA%` / `%LOCALAPPDATA%\<identifier>`, `~/Library/Application Support/<identifier>`, Caches, WebKit, Preferences) are removed by the uninstaller and the launcher, so `run()` doesn't need to. Every step is best effort; never fail or show UI.
 3. `installer/installer.nsh` already runs the app with `--uninstall-cleanup` (plus `--delete-data` when the box is ticked) before the files go, removes the login item's Task Manager entry, and skips both during auto-updates. `/DELETEAPPDATA` ticks the box for a silent uninstall.
 4. Add the marker to `src-tauri/Info.plist` (create it with just this key if the app has none), so TruongLauncher knows the Mac app understands the flag; older builds would open a window instead:
 
