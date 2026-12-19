@@ -51,4 +51,4 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 3. **Design your app icon** from `branding/app-icon-base.svg` so the dark slate background (`#20222B` → `#1A1C27`) matches your other apps exactly.
 4. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.
 5. **Copy a CI/CD workflow** from `ci-cd/` into `.github/workflows/` (plus `ci-cd/dependabot.yml` into `.github/dependabot.yml`) and replace `{{PLACEHOLDERS}}`.
-6. **Copy `readme/README-TEMPLATE.md`** to your repo's `README.md` and fill in your app's details and screenshots.
+6. **Copy `readme/README-TEMPLATE.md`** to your repo's `README.md`, fill in your app's details and add exactly 6 real screenshots of its key features. Keep it short: one sentence under the name, a short paragraph, one line per feature.
