@@ -38,3 +38,7 @@ The gray ladder above is the **Default** theme. Settings › Theme offers 9 more
 ## Motion
 
 [`motion.css`](./motion.css) (with `desktop-shell/motion.ts`) is the one set of animations for every app: pages fade and rise in, dialogs and menus pop in, pop-up messages slide out, buttons press, images fade in, lists show shimmer placeholders while loading, the chosen option glides in segmented controls, and colors ease between themes. Use the timings `--motion-fast` (120 ms), `--motion-normal` (180 ms) and `--motion-slow` (260 ms) with `--ease-out`. Animate only `opacity` and `transform`, never size, blur or shadows. Loops pause while the window is hidden, and all motion stops when the system asks for reduced motion.
+
+## Copying and dragging
+
+Text in the app's chrome (buttons, labels, the sidebar) doesn't highlight when you drag across it. Text people copy stays selectable: text boxes, paths, web addresses, errors and messages, `.mono`, `.property-value`, code, and anything with the `.selectable` class. Add `.selectable` to new text worth copying. Icons, pictures and links don't drag out of the window; mark an element `draggable="true"` to let it drag. Search boxes are `<input type="search">` with the app's own clear (×) button.
