@@ -10,6 +10,10 @@
 //   node scripts/template-sync.mjs update   brings in the template's newer versions of copies not
 //                                           edited here (edited ones are listed, not touched)
 //   node scripts/template-sync.mjs init     records the app's current copies as the starting point
+//   node scripts/template-sync.mjs adopt    for an app made before the starter: writes the template's
+//                                           current version of every shared file over the app's own,
+//                                           then records them; review `git diff` and put back what
+//                                           the app really needs (those then show as changed here)
 //
 // `scripts/create-app.mjs` in the template writes the first lock for a new app. Files are adapted
 // the same way every time: placeholders like {{APP_NAME}} filled in from the lock's `values`, and
@@ -68,10 +72,16 @@ export const FILES = {
   'styling/themes/ThemePicker.tsx': 'src/theme/ThemePicker.tsx',
   'desktop-shell/testing/tauriMock.ts': 'tests/tauriMock.ts',
   'desktop-shell/testing/format.test.ts': 'tests/format.test.ts',
-  // Tools and repo setup
+  // Tools
   'branding/make-icons.mjs': 'scripts/make-icons.mjs',
   'desktop-shell/installer/make-installer-art.py': 'scripts/make-installer-art.py',
   'scripts/template-sync.mjs': 'scripts/template-sync.mjs',
+};
+
+/** Copied once when an app is made, then the app's own (it changes them for itself). */
+export const SEED_FILES = {
+  // CI files: kept by each app's own pipeline work (and later the shared workflow).
+  'ci-cd/tauri-desktop/ci.yml': '.github/workflows/ci.yml',
   'ci-cd/tauri-desktop/rust-toolchain.toml': 'rust-toolchain.toml',
   'ci-cd/tauri-desktop/audit.yml': '.github/workflows/audit.yml',
   'ci-cd/tauri-desktop/dependabot.yml': '.github/dependabot.yml',
@@ -79,11 +89,6 @@ export const FILES = {
   'ci-cd/tauri-desktop/scripts/smoke-installer.mjs': '.github/scripts/smoke-installer.mjs',
   'ci-cd/tauri-desktop/scripts/verify-minisign.mjs': '.github/scripts/verify-minisign.mjs',
   'ci-cd/tauri-desktop/scripts/verify-updater-sigs.mjs': '.github/scripts/verify-updater-sigs.mjs',
-};
-
-/** Copied once when an app is made, then the app's own (it changes them for itself). */
-export const SEED_FILES = {
-  'ci-cd/tauri-desktop/ci.yml': '.github/workflows/ci.yml',
   'desktop-shell/mini-view/tray.html': 'tray.html',
   'repo-hygiene/gitignore.template': '.gitignore',
   // Its run() lists what this app registers; the helpers above it come from the template.
@@ -228,6 +233,42 @@ async function init(root, valuesArg) {
   console.log(`Recorded ${Object.keys(files).length} template copies at ${head.slice(0, 7)}.`);
 }
 
+/** Placeholder values read from the app's own config (an app made before create-app.mjs). */
+function valuesFromApp(root) {
+  const conf = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  const name = conf.productName;
+  return {
+    APP_NAME: name,
+    PRODUCT_NAME: name,
+    APP_SLUG: name.toLowerCase(),
+    IDENTIFIER: conf.identifier,
+    DESCRIPTION: conf.bundle?.shortDescription ?? '',
+    DEV_PORT: (conf.build?.devUrl ?? '').split(':').pop() ?? '',
+    POPOVER_URL: 'tray.html',
+    GITHUB_OWNER: 'iant4093',
+    REPO_NAME: name,
+  };
+}
+
+async function adopt(root) {
+  const head = latestCommit();
+  const values = valuesFromApp(root);
+  const files = {};
+  for (const [from, appPath] of Object.entries(FILES)) {
+    const text = await fetchTemplate(from, head);
+    if (text === null) continue;
+    const adapted = adapt(text, from, values);
+    const full = join(root, appPath);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, adapted);
+    files[appPath] = { from, sha256: hash(adapted) };
+  }
+  writeLock(root, { template: TEMPLATE_REPO, commit: head, values, files });
+  console.log(
+    `Wrote ${Object.keys(files).length} shared files from template ${head.slice(0, 7)}. Review git diff.`,
+  );
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const [cmd = 'check', ...rest] = process.argv.slice(2);
@@ -235,10 +276,11 @@ if (isMain) {
   const run = {
     check: () => check(root, { ci: rest.includes('--ci') }),
     update: () => update(root),
-    init: () => init(root),
+    init: () => init(root, existsSync(join(root, LOCK_FILE)) ? undefined : valuesFromApp(root)),
+    adopt: () => adopt(root),
   }[cmd];
   if (!run) {
-    console.error('Usage: node scripts/template-sync.mjs check [--ci] | update | init');
+    console.error('Usage: node scripts/template-sync.mjs check [--ci] | update | init | adopt');
     process.exit(1);
   }
   run().catch((err) => {
