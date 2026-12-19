@@ -6,8 +6,10 @@ import '../styles/theme.css';
 import '../styles/motion.css';
 import '../blockPrint';
 import { installMotion } from '../lib/motion';
+import { installAppShell } from '../lib/appShell';
 
 installMotion();
+installAppShell({ appName: 'App' });
 
 // The popover has no use for the web view's Reload / Inspect menu.
 document.addEventListener('contextmenu', (event) => event.preventDefault());
