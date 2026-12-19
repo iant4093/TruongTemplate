@@ -6,6 +6,10 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 
 ```text
 .
+├── starter/                        A working blank Tauri 2 desktop app built from the shared parts below
+├── scripts/
+│   ├── create-app.mjs              Makes a new desktop app from starter/ and the shared files
+│   └── template-sync.mjs           Keeps each app's copies of template files in step (check / update / init)
 ├── readme/
 │   └── README-TEMPLATE.md          Standard GitHub README layout used across apps
 ├── repo-hygiene/
@@ -13,7 +17,8 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   └── gitignore.template          Standard .gitignore blocking OS junk, secrets, build outputs, and local scratch/agent files
 ├── branding/
 │   ├── APP-ICON.md                 Exact #20222B -> #1A1C27 dark slate icon spec & npx tauri icon workflow
-│   └── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
+│   ├── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
+│   └── make-icons.mjs              Every icon from one drawing: Mac, Windows, menu bar, sidebar, installer art
 ├── styling/
 │   ├── codex-dark/                 Neutral dark studio theme + shared motion.css (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
 │   ├── themes/                     10 color themes and the Settings theme picker (web: gray tint + accent; SwiftUI: accent)
@@ -45,6 +50,16 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
     ├── apple-native/               Xcode + SwiftLint + static analysis + provenance attestation (`ci-macos.yml`, `ci-ios.yml`, `check-workflows.sh`)
     └── web-aws/                    Guarded AWS OIDC SAM + CloudFront/S3 production release (`release-production.yml`)
 ```
+
+## A new desktop app
+
+```bash
+node scripts/create-app.mjs --name TruongNotes --description "Quick notes on every computer"
+```
+
+makes `../TruongNotes`: a working app with the sidebar, Settings (Theme, Updates, About), the menu bar / tray mini view, one data folder, the error log, last page, the quit warning, the updater, the right-click menu, lint, format and tests, CI and installer art, with its icons drawn from `icon.svg`. It prints the remaining one-time steps (create the GitHub repo, the signing key commands only the repo owner can run).
+
+Every desktop app keeps its own copy of the shared files, listed in its `template.lock.json`. CI runs `node scripts/template-sync.mjs check` and shows a warning for a copy changed in the app or one the template has a newer version of; `node scripts/template-sync.mjs update` brings in the newer ones through the app's own pull request, where its tests run first.
 
 ## How to use
 

@@ -62,7 +62,9 @@ export function Sidebar<K extends string>({
 
   return (
     <aside className="app-sidebar">
-      {inTauri() && nativeMacTitlebar && <div className="sidebar-titlebar" data-tauri-drag-region />}
+      {inTauri() && nativeMacTitlebar && (
+        <div className="sidebar-titlebar" data-tauri-drag-region />
+      )}
       <div className="app-brand" data-tauri-drag-region>
         <img src="/app-icon.png" width={23} height={23} alt="" />
         <span>{appName}</span>
