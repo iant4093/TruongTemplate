@@ -17,6 +17,7 @@ import AppKit
 /// - `.listMotion(value: items.map(\.id))` on a list or grid whose rows come and go.
 /// - `.rollingNumber(count)` on a `Text` that shows a counter or a percent.
 /// - `.doneBounce(savedCount)` on a done icon, so it bounces each time the value changes.
+/// - `.haptic(.success, trigger: doneCount)` for an iPhone haptic (nothing on the Mac).
 enum Motion {
     static let fast: Double = 0.12
     static let normal: Double = 0.18
@@ -65,6 +66,15 @@ extension View {
     /// Digits roll to the new value, for counters and percents.
     func rollingNumber<V: Equatable>(_ value: V) -> some View {
         modifier(RollingNumber(value: value))
+    }
+
+    /// An iPhone haptic each time `trigger` changes. Does nothing on the Mac.
+    func haptic<V: Equatable>(_ feedback: SensoryFeedback, trigger: V) -> some View {
+        #if os(iOS)
+        sensoryFeedback(feedback, trigger: trigger)
+        #else
+        self
+        #endif
     }
 
     /// A short bounce on an SF Symbol each time `trigger` changes, for a done or saved icon.
