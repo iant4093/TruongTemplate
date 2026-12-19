@@ -16,6 +16,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   └── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
 ├── styling/
 │   ├── codex-dark/                 Neutral dark studio theme (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
+│   ├── themes/                     10 color themes and the Settings theme picker (web: gray tint + accent; SwiftUI: accent)
 │   ├── cinema-dark/                10-foot dark media/streaming theme with Tailwind + TV focus rings (TruongFlix)
 │   ├── linen-editorial/            Warm light/dark editorial web theme with zero-flash theme init (Ian Truong Photography)
 │   ├── ios-liquid-glass/           Dark iOS photography/imaging HUD with 44pt Liquid Glass chrome + shared gallery selection (TruongCam, TruongNoiser, TruongScaler)
@@ -47,7 +48,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 ## How to use
 
 1. **Set repo hygiene first** — copy this repo's `LICENSE` (MIT) to your repo root, copy `repo-hygiene/gitignore.template` to `.gitignore` and paste `repo-hygiene/AGENTS-TEMPLATE.md` into your project instructions (enforces `README.md` as the only tracked doc and keeps local agent artifacts, non-CI test scripts, and temp work out of git).
-2. **Pick a style** from `styling/` — read its `STYLE.md` and copy the real CSS/Tailwind/SwiftUI files into your project.
+2. **Pick a style** from `styling/` — read its `STYLE.md` and copy the real CSS/Tailwind/SwiftUI files into your project. Codex Dark apps also get `styling/themes/` (Settings › Theme).
 3. **Design your app icon** from `branding/app-icon-base.svg` so the dark slate background (`#20222B` → `#1A1C27`) matches your other apps exactly.
 4. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.
 5. **Copy a CI/CD workflow** from `ci-cd/` into `.github/workflows/` (plus `ci-cd/dependabot.yml` into `.github/dependabot.yml`) and replace `{{PLACEHOLDERS}}`.
