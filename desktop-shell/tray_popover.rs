@@ -19,6 +19,9 @@ use tauri::{
 };
 
 const POPOVER_LABEL: &str = "tray-popover";
+/// The mini view's page and window title.
+const POPOVER_URL: &str = "{{POPOVER_URL}}";
+const POPOVER_TITLE: &str = "{{APP_NAME}}";
 /// Popover size in logical points.
 const POPOVER_WIDTH: f64 = 360.0;
 const POPOVER_HEIGHT: f64 = 440.0;
@@ -54,23 +57,19 @@ fn popover_window(app: &AppHandle) -> Option<WebviewWindow> {
     if let Some(window) = app.get_webview_window(POPOVER_LABEL) {
         return Some(window);
     }
-    let window = WebviewWindowBuilder::new(
-        app,
-        POPOVER_LABEL,
-        WebviewUrl::App("{{POPOVER_URL}}".into()),
-    )
-    .title("{{APP_NAME}}")
-    .inner_size(POPOVER_WIDTH, POPOVER_HEIGHT)
-    .resizable(false)
-    .decorations(false)
-    .transparent(true)
-    .always_on_top(true)
-    .skip_taskbar(true)
-    .visible(false)
-    .theme(Some(tauri::Theme::Dark))
-    .build()
-    .map_err(|err| tracing::warn!("tray popover build failed: {err}"))
-    .ok()?;
+    let window = WebviewWindowBuilder::new(app, POPOVER_LABEL, WebviewUrl::App(POPOVER_URL.into()))
+        .title(POPOVER_TITLE)
+        .inner_size(POPOVER_WIDTH, POPOVER_HEIGHT)
+        .resizable(false)
+        .decorations(false)
+        .transparent(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .visible(false)
+        .theme(Some(tauri::Theme::Dark))
+        .build()
+        .map_err(|err| tracing::warn!("tray popover build failed: {err}"))
+        .ok()?;
     #[cfg(target_os = "macos")]
     float_over_full_screen_apps(&window);
     let handle = window.clone();

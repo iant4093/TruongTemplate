@@ -19,7 +19,16 @@ export interface ContextMenuItem {
 
 type Editable = HTMLInputElement | HTMLTextAreaElement;
 
-const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'email', 'tel', 'password', 'number', '']);
+const TEXT_INPUT_TYPES = new Set([
+  'text',
+  'search',
+  'url',
+  'email',
+  'tel',
+  'password',
+  'number',
+  '',
+]);
 
 /** The text field the click landed in, if any. */
 export function editableTarget(target: EventTarget | null): Editable | null {
@@ -174,7 +183,9 @@ export const ContextMenuHost: React.FC<{
   const run = (item: ContextMenuItem) => {
     if (item.disabled) return;
     close();
-    void Promise.resolve(item.run()).catch((err) => onError?.(err, `Could not ${item.label.toLowerCase()}`));
+    void Promise.resolve(item.run()).catch((err) =>
+      onError?.(err, `Could not ${item.label.toLowerCase()}`),
+    );
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Escape') {

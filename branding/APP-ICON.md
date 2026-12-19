@@ -20,6 +20,8 @@ Standard icon palette and geometry shared across every app (`TruongPaper`, `Truo
 
 ## Generating All Platform Icons (Tauri 2)
 
+One command does all of it from the app's folder: `node scripts/make-icons.mjs icon.svg` (the app's copy of [`make-icons.mjs`](./make-icons.mjs)) writes the bundle icons, the menu bar icon (the glyph alone), `public/app-icon.png` and the Windows installer art. The steps below are what it does.
+
 1. Export your customized `app-icon-base.svg` to `1024×1024` PNG (`app-icon-1024.png`) and `512×512` PNG (`public/app-icon.png` for the README & in-app sidebar).
 2. Generate `.icns`, `.ico`, and all PNG sizes automatically:
    ```bash
