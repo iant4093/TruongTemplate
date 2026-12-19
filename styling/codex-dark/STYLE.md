@@ -30,3 +30,7 @@ A dark-only, neutral-gray desktop studio aesthetic inspired by Codex / Apple pro
 ## Usage
 
 Import `theme.css` once in `src/main.tsx` (no Tailwind required). Wrap your root layout in `.app-window-frame.studio-shell` (adding `.native-titlebar` on macOS and `.windows-caption` on Windows).
+
+## Themes
+
+The gray ladder above is the **Default** theme. Settings › Theme offers 9 more ([`../themes`](../themes)) that only tint the grays toward one hue and swap the accent. Every neutral gray in `theme.css` is written as `var(--n-XX, #XXXXXX)` and every accent role as `var(--accent, …)`, so the Default theme looks exactly as before. When you add a rule, write grays and accents the same way.
