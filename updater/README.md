@@ -31,7 +31,7 @@ Drop-in templates for apps that check GitHub Releases directly and update themse
 7. Open the window after an update. In `setup`, call `take_post_update_marker(&data_dir)` before deciding whether to start hidden. `Some(Relaunch::Open)` (the user pressed Install): ignore `--autostart` and run the main window's `unminimize`, `show` and `set_focus`. `Some(Relaunch::Background)` (installed automatically with the window open): `show` only, no focus. `Some(Relaunch::Hidden)` (installed automatically from the tray): stay hidden. `None`: start as usual, so a login start stays hidden.
 8. Automatic updates (optional). Leave this step out for an app where installing by itself makes no sense; the Settings card then shows no toggle. To add it, copy `auto_update.rs` next to `updater.rs` and `autoUpdate.ts` into the frontend. In `setup`, after the app state is managed:
    ```rust
-   let au = auto_update::AutoUpdater::load(&app.path().app_local_data_dir()?);
+   let au = auto_update::AutoUpdater::load(&home.root); // data_home.rs folder: TruongX/auto_update.json
    app.manage(std::sync::Arc::clone(&au));
    auto_update::start(
        app.handle(),
