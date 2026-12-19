@@ -250,8 +250,9 @@ pub fn run(cleanup: Cleanup) {
     remove_launch_agent("{{PRODUCT_NAME}}");
 
     if cleanup.delete_data {
-        // The data_home.rs folder and any folder not named after the identifier, with the
-        // user's own files kept, e.g. remove_dir_keeping(&home.root, &["uploads"]);
+        // The data_home.rs folder's own entries (never the whole folder: on Windows it is also
+        // the install folder) and any folder not named after the identifier, with the user's
+        // own files kept, e.g. home.remove_app_data(&["uploads"]);
     }
 }
 
