@@ -132,6 +132,16 @@ strip = true
 strip = false
 ```
 
+## Plain screens
+
+Every screen shows only what is needed to use it, in as few words as possible:
+
+- Page headers have a title and, at most, a count or a time (`Checked 2 min ago`), never a sentence about the page.
+- A setting's label says what it does. Add a description only when the label can't, and keep it under ten words.
+- Empty states have a short title and the one button that fixes them.
+- Only problems get a color. Good states (`Ready`, `Up to date`, `Connected`) use the plain `.badge` look; `.badge-ok` and `.ok-banner` are quiet on purpose. Warnings and errors keep `.badge-warn` and `.badge-danger`.
+- Tool names, versions and how a feature works belong in the README, not on screen.
+
 ## Mac and Windows parity
 
 Both builds should read like native apps on their own OS:
