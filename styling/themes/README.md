@@ -7,11 +7,11 @@ Ten color themes for Codex Dark apps: Default, Graphite, Nord, Midnight, Ocean, 
 - Every neutral gray in `codex-dark/theme.css` is `var(--n-XX, #XXXXXX)`, where `XX` is the gray level. A theme sets all `--n-XX` to grays of the same lightness, tinted toward its hue, so text keeps its contrast.
 - Accent roles (primary button, switches, progress bars, focus rings, checkboxes, selected cards) use `var(--accent, …)`.
 - Default sets nothing, so the fallbacks show and the app looks as it always did.
-- The choice is saved in `localStorage` (`truong.theme`). Every window of the app (main, tray mini view, toasts) follows a change at once.
+- The choice is saved in the app's config folder through `desktop-shell/theme.rs` (`theme.txt`), so it survives updates, and in `localStorage` (`truong.theme`) for the first paint. Every window of the app (main, tray mini view, toasts) follows a change at once.
 
 ## Add to an app
 
-1. Copy `themes.ts` and `ThemePicker.tsx` to `src/theme/`.
+1. Copy `themes.ts` and `ThemePicker.tsx` to `src/theme/`, and `desktop-shell/theme.rs` to `src-tauri/src/` (register `get_theme` and `set_theme` as its header says).
 2. In every window's entry file (`main.tsx`, `tray/tray-main.tsx`, …), add `import './theme/themes';` as the first import, so the theme is on before the first paint.
 3. Put `<ThemePicker />` in Settings, in a section titled **Theme**.
 4. Keep new CSS themeable: grays as `var(--n-XX, #XXXXXX)`, accents as `var(--accent, …)`.

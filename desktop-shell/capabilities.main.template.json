@@ -17,6 +17,8 @@
     "shell:allow-open",
     "autostart:default",
     "allow-check-update-feed",
-    "allow-install-native-update"
+    "allow-install-native-update",
+    "allow-get-theme",
+    "allow-set-theme"
   ]
 }
