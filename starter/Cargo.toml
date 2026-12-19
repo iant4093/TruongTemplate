@@ -20,8 +20,8 @@ objc2 = "0.6.5"
 objc2-app-kit = "0.3.2"
 
 # Tauri v2 (matching the other apps)
-tauri = { version = "2.12.7", features = ["macos-private-api", "tray-icon", "image-png"] }
-tauri-build = "2.7.6"
+tauri = { version = "2.13.1", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri-build = "2.8.1"
 tauri-plugin-shell = "2.6.0"
 tauri-plugin-dialog = "2.8.4"
 tauri-plugin-autostart = "2.7.0"
