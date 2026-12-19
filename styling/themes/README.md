@@ -17,3 +17,11 @@ Ten color themes for Codex Dark apps: Default, Graphite, Nord, Midnight, Ocean, 
 4. Keep new CSS themeable: grays as `var(--n-XX, #XXXXXX)`, accents as `var(--accent, …)`.
 
 Colors outside CSS, like a map style or a canvas, stay neutral.
+
+## SwiftUI apps
+
+`AppTheme.swift` has the same 10 themes for native apps. A theme there changes the accent, and on the Mac (`windowWash: true`) adds a faint wash of its hue over the window background.
+
+1. Copy `AppTheme.swift` into the app (or its UI package).
+2. Replace the root `.tint(...)` with `.appTheme(defaultTint: ...)`, passing the old tint so Default looks the same.
+3. Put `ThemePicker()` in the app's settings `Form`.

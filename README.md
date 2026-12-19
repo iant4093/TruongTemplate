@@ -16,7 +16,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   └── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
 ├── styling/
 │   ├── codex-dark/                 Neutral dark studio theme (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
-│   ├── themes/                     10 color themes (gray tint + accent) and the Settings › Theme picker for codex-dark apps
+│   ├── themes/                     10 color themes and the Settings theme picker (web: gray tint + accent; SwiftUI: accent)
 │   ├── cinema-dark/                10-foot dark media/streaming theme with Tailwind + TV focus rings (TruongFlix)
 │   ├── linen-editorial/            Warm light/dark editorial web theme with zero-flash theme init (Ian Truong Photography)
 │   ├── ios-liquid-glass/           Dark iOS photography/imaging HUD with 44pt Liquid Glass chrome + shared gallery selection (TruongCam, TruongNoiser, TruongScaler)
