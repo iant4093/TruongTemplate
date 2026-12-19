@@ -4,13 +4,14 @@ Reusable cross-platform desktop boilerplate shared across the Tauri apps (`Truon
 
 ## Contents
 
-- [`WindowControls.tsx`](./WindowControls.tsx) — Custom Windows 11 caption buttons (`46×32px` minimize / maximize-restore / `#c42b1c` close-to-tray, with Windows' own Minimize / Maximize / Restore Down / Close tooltips) and shared `is-maximized` / `is-fullscreen` root class watcher (pairs with `styling/codex-dark/theme.css`).
-- [`tray_popover.rs`](./tray_popover.rs) — Menu bar / system tray popover from TruongPhoto: lazy window, placed beside the icon on any taskbar edge and monitor, hides on blur (Windows click quirks debounced), closes its WebView after a minute hidden, and on macOS opens over full-screen apps (`CanJoinAllSpaces | FullScreenAuxiliary`, status-bar level).
+- [`WindowControls.tsx`](./WindowControls.tsx) — Custom Windows 11 caption buttons (`46px` wide and the full height of the title bar, like TruongStream's: minimize / maximize-restore / `#c42b1c` close-to-tray, with Windows' own Minimize / Maximize / Restore Down / Close tooltips) and shared `is-maximized` / `is-fullscreen` root class watcher (pairs with `styling/codex-dark/theme.css`).
+- [`tray_popover.rs`](./tray_popover.rs) — Menu bar / system tray popover from TruongPhoto: lazy window, placed beside the icon on any taskbar edge and monitor, hides on blur (Windows click quirks debounced), closes its WebView after a minute hidden, and on macOS opens over full-screen apps on any Space: it becomes a non-activating panel (`CanJoinAllSpaces | FullScreenAuxiliary`, status-bar level) and is shown without activating the app, because activating the app makes macOS switch to the desktop Space.
 - [`mini-view/`](./mini-view) — The mini view every tray app shows from its menu bar / tray icon, in the `tray_popover.rs` window: `MiniView` frame (icon, name, status badge, a scrolling body whose scroll bar never touches text or the card edge, the app's own buttons, then Open and Quit), `MiniRow` / `MiniActions`, and `useMiniViewVisibility` so live updates run only while it is on screen. `tray.html` and `tray-main.tsx` are the popover's own page. Styles are the `.mini-view*` rules in `styling/codex-dark/theme.css`.
 - [`installer/`](./installer) — The branded Windows installer every app ships: `installer.nsh` (dark welcome, finish and header in the apps' colors, icon on the right of the header) and `make-installer-art.py`, which draws each app's `sidebar.bmp` and `header.bmp` from its name, tagline and icon.
 - [`uninstall.rs`](./uninstall.rs) — Clean uninstall: `--uninstall-cleanup` / `--delete-data` handling for `main.rs`, and helpers to remove login items, Run values, LaunchAgents, saved sign-ins and data folders while keeping the user's own files. The uninstaller and TruongLauncher run it; see [Uninstall and app data](#uninstall-and-app-data).
 - [`tauri.conf.template.json`](./tauri.conf.template.json) — Locked-down Tauri 2 config: `withGlobalTauri: false`, strict CSP, ad-hoc macOS signing (`"-"`), scoped `shell.open` regex, and signed GitHub Releases `updater` plugin config.
 - [`capabilities.main.template.json`](./capabilities.main.template.json) — Least-privilege Tauri 2 ACL starter: explicit window permissions, `autostart:default`, `dialog:allow-open`, `shell:allow-open`, and explicit per-command allow entries (no raw frontend `updater` or `process` permissions).
+- [`blockPrint.ts`](./blockPrint.ts) — Turns off the web view's print dialog (Ctrl+P / Cmd+P). Import it at the top of every page's entry file (`main.tsx`, `tray-main.tsx`).
 - [`ErrorBoundary.tsx`](./ErrorBoundary.tsx) — App-wide crash screen ("Something went wrong", Try Again, Reload) wrapped around `<App />` in `main.tsx`, so a render error never leaves a blank window. Styled only with the shared `--surface-*`, `--border` and `--text-*` variables and `.button` classes.
 - [`Dropdown.tsx`](./Dropdown.tsx) + [`escapeStack.ts`](./escapeStack.ts) — The one select menu used by every desktop app: portaled list placed above or below the button, type-to-jump, arrow/Home/End keys, `disabled`, repositioned once per frame while scrolling, Escape closes only the topmost open layer (menus, dialogs), and the menu closes once its button leaves the screen (a shortcut switched the page, or it scrolled away), so it never floats over another page. Use `escapeStack` in your own modals too.
 - [`Feedback.tsx`](./Feedback.tsx) + [`feedback.ts`](./feedback.ts) — The one toast, status and confirm system: `notifyInfo` / `notifySuccess` / `notifyError` (or `toast.info` / `.success` / `.error`) with an optional Undo button, a sidebar `<StatusBanner />` that fades on its own, and `await confirmAction(title, label, message?, tone?)` for a red (default) or primary confirm button with focus kept inside the dialog. Mount `<FeedbackHost floatingToasts={false} />` once where the sidebar banner is on screen; leave toasts floating where there is no sidebar. Apps keep them at `src/components/Feedback.tsx` and `src/store/feedback.ts`; set `OFFLINE_TEXT` only in apps that talk to a server. Styles are in `styling/codex-dark/theme.css`.
@@ -44,6 +45,22 @@ document.addEventListener('contextmenu', (event) => {
   event.preventDefault();
 });
 ```
+
+## Window buttons
+
+Every desktop app draws its own title bar, 51px tall, and places the window buttons the same way:
+
+- **Mac:** native buttons over the title bar, set when the main window is built:
+
+  ```rust
+  #[cfg(target_os = "macos")]
+  let builder = builder
+      .title_bar_style(tauri::TitleBarStyle::Overlay)
+      .hidden_title(true)
+      .traffic_light_position(tauri::LogicalPosition::new(20.0, 22.0));
+  ```
+
+- **Windows:** `decorations(false)` and `<WindowsCaptionButtons />` as the last item of the title bar. The buttons fill the title bar from top to bottom (`.caption-buttons { align-self: stretch }`), 46px wide each.
 
 ## Sidebar layout
 
