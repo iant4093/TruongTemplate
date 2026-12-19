@@ -238,7 +238,10 @@ pub fn clear_rebuildable(identifier: &str) {
 /// The uninstall clean-up for this app.
 pub fn run(cleanup: Cleanup) {
     clear_rebuildable("{{IDENTIFIER}}");
-    // Also the app's own logs and temporary caches, e.g. remove_dir_keeping(&data.join("logs"), &[]);
+    // Also the app's own logs and caches (data_home.rs), e.g.
+    // let home = crate::data_home::Home::for_app("{{PRODUCT_NAME}}");
+    // remove_dir_keeping(&home.cache(), &[]);
+    // remove_dir_keeping(&home.logs(), &[]);
 
     // Login item from tauri-plugin-autostart (named after productName).
     #[cfg(target_os = "windows")]
@@ -247,8 +250,8 @@ pub fn run(cleanup: Cleanup) {
     remove_launch_agent("{{PRODUCT_NAME}}");
 
     if cleanup.delete_data {
-        // Folders not named after the identifier, with the user's own files kept, e.g.
-        // remove_dir_keeping(&data_dir, &["uploads"]);
+        // The data_home.rs folder and any folder not named after the identifier, with the
+        // user's own files kept, e.g. remove_dir_keeping(&home.root, &["uploads"]);
     }
 }
 

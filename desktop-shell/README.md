@@ -11,10 +11,14 @@ Reusable cross-platform desktop boilerplate shared across the Tauri apps (`Truon
 - [`uninstall.rs`](./uninstall.rs) — Clean uninstall: `--uninstall-cleanup` / `--delete-data` handling for `main.rs`, and helpers to remove login items, Run values, LaunchAgents, saved sign-ins and data folders while keeping the user's own files. The uninstaller and TruongLauncher run it; see [Uninstall and app data](#uninstall-and-app-data).
 - [`tauri.conf.template.json`](./tauri.conf.template.json) — Locked-down Tauri 2 config: `withGlobalTauri: false`, strict CSP, ad-hoc macOS signing (`"-"`), scoped `shell.open` regex, and signed GitHub Releases `updater` plugin config.
 - [`capabilities.main.template.json`](./capabilities.main.template.json) — Least-privilege Tauri 2 ACL starter: explicit window permissions, `autostart:default`, `dialog:allow-open`, `shell:allow-open`, and explicit per-command allow entries (no raw frontend `updater` or `process` permissions).
-- [`appShell.ts`](./appShell.ts) — `installAppShell({ appName, main })` once per window: spellcheck off in every text box, no accidental drags of icons, pictures and links, and F5 / Ctrl+R / the web view's find bar turned off. In the main window also Ctrl/Cmd+1–9 for the sidebar pages, Ctrl/Cmd+F or `/` for the page's `input[type="search"]`, Ctrl/Cmd+W like the close button, and the window title following the open page ("TruongSync · Activity"). The main capability needs `core:window:allow-close` and `core:window:allow-set-title`.
-- [`about.rs`](./about.rs) + [`AboutCard.tsx`](./AboutCard.tsx) + [`clipboard.ts`](./clipboard.ts) — Settings › About (version, system, data folder, Open data folder, Copy details) and the commands behind `updater/tauri/WhatsNewNotice.tsx` ("Updated to vX" once after each update, with the release notes a click away). Register `about_info`, `open_data_folder`, `open_release_notes` and `take_version_change`.
+- [`appShell.ts`](./appShell.ts) — `installAppShell({ appName, main })` once per window: spellcheck off in every text box, no accidental drags of icons, pictures and links, F5 / Ctrl+R / the web view's find bar turned off, Ctrl+Q to quit on Windows (`quit.rs`), and uncaught errors sent to `error_log.rs`. In the main window also Ctrl/Cmd+1–9 for the sidebar pages, Ctrl/Cmd+F or `/` for the page's `input[type="search"]`, Ctrl/Cmd+W like the close button, and the window title following the open page ("TruongSync · Activity"). The main capability needs `core:window:allow-close` and `core:window:allow-set-title`.
+- [`about.rs`](./about.rs) + [`AboutCard.tsx`](./AboutCard.tsx) + [`clipboard.ts`](./clipboard.ts) — Settings › About (version, system, the `data_home.rs` folder, Open data folder, Copy details with the latest errors) and the commands behind `updater/tauri/WhatsNewNotice.tsx` ("Updated to vX" once after each update, with the release notes a click away). Register `about_info`, `open_data_folder`, `open_release_notes` and `take_version_change`.
 - [`blockPrint.ts`](./blockPrint.ts) — Turns off the web view's print dialog (Ctrl+P / Cmd+P). Import it at the top of every page's entry file (`main.tsx`, `tray-main.tsx`).
-- [`theme.rs`](./theme.rs) — Saves the Settings › Theme choice (`styling/themes`) in the app's config folder so it survives updates. Register `get_theme` and `set_theme`.
+- [`data_home.rs`](./data_home.rs) — The app's one data folder, `TruongX` in Application Support (Mac) or `%LOCALAPPDATA%` (Windows), with `settings.json`, `data/`, `cache/` and `logs/`, and the one-time move from older layouts (big folders renamed in place, small files copied, compared and kept 30 days in `backups/before-move/`, everything undone if a step fails). See [Data folder](#data-folder).
+- [`settings_file.rs`](./settings_file.rs) + [`appSettings.ts`](./appSettings.ts) — `settings.json`: the theme (`get_theme` / `set_theme`, replacing the old `theme.rs` and `theme.txt`), the last page, the last version and small choices that used to live in the web view's storage. Read once before the first paint, saved with a temporary file and a rename.
+- [`lastPage.ts`](./lastPage.ts) — Reopens the app on the page it was closed on: `initialPage(pages, fallback, isAvailable?)` for the store's first value and `rememberPage(page)` when the page changes. Never reopens Settings, falls back to the first page when the page is gone, and forgets the page if it crashed.
+- [`error_log.rs`](./error_log.rs) — `logs/errors.log`: errors and panics only, plus front-end crashes (`appShell.ts`, `ErrorBoundary.tsx`). Capped at about 1 MB (512 KB, then `errors.old.log`), 120 lines a minute, with sign-in values, web address queries, email addresses, the home folder and user name removed. About's "Copy details" adds the latest errors.
+- [`quit.rs`](./quit.rs) — One quit path for Cmd+Q, Ctrl+Q (Windows), the tray menu and the mini view: quits at once when nothing is running, otherwise asks "X is running. Quit anyway?" (Keep running is the default). Restarts and shutdowns never go through it.
 - [`ErrorBoundary.tsx`](./ErrorBoundary.tsx) — App-wide crash screen ("Something went wrong", Try Again, Reload, Copy error) wrapped around `<App />` in `main.tsx`, so a render error never leaves a blank window. Styled only with the shared `--surface-*`, `--border` and `--text-*` variables and `.button` classes.
 - [`Dropdown.tsx`](./Dropdown.tsx) + [`escapeStack.ts`](./escapeStack.ts) — The one select menu used by every desktop app: portaled list placed above or below the button, type-to-jump, arrow/Home/End keys, `disabled`, repositioned once per frame while scrolling, Escape closes only the topmost open layer (menus, dialogs), and the menu closes once its button leaves the screen (a shortcut switched the page, or it scrolled away), so it never floats over another page. Use `escapeStack` in your own modals too.
 - [`Feedback.tsx`](./Feedback.tsx) + [`feedback.ts`](./feedback.ts) — The one toast, status and confirm system: `notifyInfo` / `notifySuccess` / `notifyError` (or `toast.info` / `.success` / `.error`) with an optional Undo button and a Copy button on errors, a sidebar `<StatusBanner />` that fades on its own, and `await confirmAction(title, label, message?, tone?)` for a red (default) or primary confirm button with focus kept inside the dialog. Mount `<FeedbackHost floatingToasts={false} />` once where the sidebar banner is on screen; leave toasts floating where there is no sidebar. Apps keep them at `src/components/Feedback.tsx` and `src/store/feedback.ts`; set `OFFLINE_TEXT` only in apps that talk to a server. Styles are in `styling/codex-dark/theme.css`.
@@ -206,6 +210,42 @@ Every Windows app ships the same dark, branded installer instead of Tauri's plai
 
 Run the script again after changing the app's icon or tagline. Keep `installMode` and the updater's `windows.installMode` as they are; changing either changes where the app installs and how updates run.
 
+## Data folder
+
+Every app keeps what it owns in one folder named after its product name, laid out the same way:
+
+| | Mac | Windows |
+|---|---|---|
+| Folder | `~/Library/Application Support/TruongX` | `%LOCALAPPDATA%\TruongX` |
+| `settings.json` | theme, last page, last version, small choices | same |
+| `data/` | databases, libraries, sign-ins | same |
+| `cache/` | thumbnails, previews, buffers: anything that rebuilds | same |
+| `logs/errors.log` | errors only, about 1 MB at most | same |
+
+The user's own files (clips, exports, synced folders) stay where they chose. Options an app already keeps in its database stay there. The web view's storage and the window-state plugin's file stay in Tauri's identifier folders.
+
+Wiring, in `setup` before any database opens or helper starts:
+
+```rust
+let home = data_home::Home::for_app("TruongX");
+let outcome = data_home::migrate(&home, &[ /* the old layout, item by item */ ]);
+home.ensure_dirs()?;
+data_home::prune_backups(&home);
+let log = error_log::ErrorLog::open(home.logs());
+error_log::install_panic_hook(log.clone());
+if let Some(err) = &outcome.error { log.write("data_home", err); }
+let settings = settings_file::Settings::load(home.settings_file());
+settings_file::import_theme_txt(&settings, app.handle());
+app.manage(settings);
+app.manage(log);
+app.manage(data_home::DataFolder(home.root.clone()));
+app.manage(Arc::new(quit::QuitGuard::new(|app| app.exit(0)).busy_when(/* the updater's busy check */)));
+#[cfg(target_os = "macos")]
+quit::install_mac_menu(app.handle())?;
+```
+
+and in `main.tsx`, `await loadAppSettings()` before rendering. Register `settings_all`, `settings_set`, `get_theme`, `set_theme`, `log_error`, `recent_errors` and `request_quit`. Before an app ships its move, TruongLauncher's catalog must list both the old and new folders, since it edits other apps' settings and deletes their data on uninstall.
+
 ## Uninstall and app data
 
 Uninstalling an app leaves nothing running and nothing registered, keeps the user's settings and library unless they ask to delete them, and never touches their own files.
@@ -230,7 +270,7 @@ fn main() {
 }
 ```
 
-2. Fill in `run()`: undo every registration the app makes (start from the code that turns each one on, and call its "off" path), and under `delete_data` remove data the app keeps outside the folders named after its identifier, with `remove_dir_keeping` for folders that hold the user's files. The identifier folders (`%APPDATA%` / `%LOCALAPPDATA%\<identifier>`, `~/Library/Application Support/<identifier>`, Caches, WebKit, Preferences) are removed by the uninstaller and the launcher, so `run()` doesn't need to. Every step is best effort; never fail or show UI.
+2. Fill in `run()`: undo every registration the app makes (start from the code that turns each one on, and call its "off" path), clear the `data_home.rs` folder's `cache/` and `logs/`, and under `delete_data` remove the `data_home.rs` folder and any data the app keeps outside the folders named after its identifier, with `remove_dir_keeping` for folders that hold the user's files. The identifier folders (`%APPDATA%` / `%LOCALAPPDATA%\<identifier>`, `~/Library/Application Support/<identifier>`, Caches, WebKit, Preferences) are removed by the uninstaller and the launcher, so `run()` doesn't need to. Every step is best effort; never fail or show UI.
 3. `installer/installer.nsh` already runs the app with `--uninstall-cleanup` (plus `--delete-data` when the box is ticked) before the files go, removes the login item's Task Manager entry, and skips both during auto-updates. `/DELETEAPPDATA` ticks the box for a silent uninstall.
 4. Add the marker to `src-tauri/Info.plist` (create it with just this key if the app has none), so TruongLauncher knows the Mac app understands the flag; older builds would open a window instead:
 
@@ -239,5 +279,5 @@ fn main() {
 <true/>
 ```
 
-5. Add any data folder outside the identifier folders to the app's `extra_data` in TruongLauncher's catalog, with the folders to keep.
+5. Add the `data_home.rs` folder (and any older one an update may not have moved yet) to the app's `extra_data` in TruongLauncher's catalog, with the folders to keep.
 
