@@ -20,7 +20,7 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 │   ├── app-icon-base.svg           1024x1024 starter squircle SVG with exact gradient background
 │   └── make-icons.mjs              Every icon from one drawing: Mac, Windows, menu bar, sidebar, installer art
 ├── styling/
-│   ├── codex-dark/                 Neutral dark studio theme + shared motion.css (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips)
+│   ├── codex-dark/                 Neutral dark studio theme + shared motion.css (TruongPaper, TruongPhoto, TruongSync, TruongStream, TruongClips, TruongLauncher, TruongChat, TruongFiles)
 │   ├── themes/                     10 color themes and the Settings theme picker (web: gray tint + accent; SwiftUI: accent)
 │   ├── motion/                     Motion.swift: shared SwiftUI animations, rolling numbers, done bounce, Reduce Motion
 │   ├── cinema-dark/                10-foot dark media/streaming theme with Tailwind + TV focus rings (TruongFlix)
