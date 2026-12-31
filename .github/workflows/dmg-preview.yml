@@ -9,16 +9,20 @@ concurrency:
   cancel-in-progress: true
 jobs:
   shots:
+    strategy:
+      matrix:
+        theme: [light, dark]
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m pip install --break-system-packages dmgbuild==1.6.7
-      - run: bash preview/run.sh 2>&1 | tee preview/log.txt
+      - run: bash preview/run.sh 2>&1 | tee preview/log-${{ matrix.theme }}.txt
         env:
-          APPS: TruongClips
-          PLATE: none
+          APPS: TruongClips TruongSync TruongPhoto TruongCleaner
+          PLATE: plate
+          THEME: ${{ matrix.theme }}
       - run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add preview/out preview/log.txt && git commit -qm "Preview pictures" && git pull -q --rebase && git push -q
+          git add preview/out preview/log-*.txt && git commit -qm "Preview pictures" && (git pull -q --rebase && git push -q || { sleep 3; git pull -q --rebase && git push -q; })
         if: always()

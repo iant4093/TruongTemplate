@@ -2,7 +2,7 @@ import AppKit
 // background <App name> <dark|light> <out.tiff> <w> <h> <iconY> <iconSize> <leftX> <rightX> [plate]
 let a = CommandLine.arguments
 let name = a[1], dark = a[2] == "dark", out = a[3]
-let W = Double(a[4])!, H = Double(a[5])!, iconY = Double(a[6])!, S = Double(a[7])!, lx = Double(a[8])!, rx = Double(a[9])!
+let W = Double(a[4])!, H = Double(a[5])! - 32, iconY = Double(a[6])!, S = Double(a[7])!, lx = Double(a[8])!, rx = Double(a[9])!
 func rgb(_ h: Int, _ al: Double = 1) -> NSColor {
   NSColor(srgbRed: Double(h >> 16 & 255) / 255, green: Double(h >> 8 & 255) / 255, blue: Double(h & 255) / 255, alpha: al)
 }
@@ -36,7 +36,7 @@ func draw() {
       NSBezierPath(roundedRect: NSRect(x: x - w / 2, y: H - (iconY + S / 2 + 8) - 24, width: w, height: 24), xRadius: 12, yRadius: 12).fill()
     }
   }
-  text("If macOS blocks the first launch: System Settings › Privacy & Security › Open Anyway", 12, .regular, look.foot, H - 40)
+  text("If macOS blocks the first launch: System Settings › Privacy & Security › Open Anyway", 12, .regular, look.foot, H - 44)
 }
 let img = NSImage(size: NSSize(width: W, height: H))
 for scale in [1.0, 2.0] {
