@@ -1,0 +1,66 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+mode 800 600 800 600
+mode 960 540 960 540
+mode 1024 576 1024 576
+mode 1024 768 1024 768
+mode 1280 720 1280 720
+mode 1280 960 1280 960
+mode 1344 756 1344 756
+mode 1344 1008 1344 1008
+mode 1600 900 1600 900
+mode 1600 1200 1600 1200
+mode 1920 1080 1920 1080
+mode 640 480 640 480
+icon.icns
+resources
+exiftool
+icon.icns
+rclone
+ffmpeg
+icon.icns
+llama
+maps
+AppIcon.icns
+Assets.car
+style: 2026-12-31 22:23:05.271 defaults[2955:14072] 
+mounted /Volumes/TruongClips
+.VolumeIcon.icns Applications TruongClips.app window 37
+
+mounted /Volumes/TruongClips
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongClips.app window 40
+
+mounted /Volumes/TruongClips
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongClips.app window 43
+
+mounted /Volumes/TruongSync
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongSync.app window 46
+
+mounted /Volumes/TruongSync
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongSync.app window 49
+
+mounted /Volumes/TruongPhoto
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongPhoto.app window 52
+
+mounted /Volumes/TruongPhoto
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongPhoto.app window 55
+
+mounted /Volumes/TruongCleaner
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongCleaner.app window 58
+
+mounted /Volumes/TruongCleaner
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongCleaner.app window 61
+
+total 4136
+drwxr-xr-x  11 runner  staff     352 Dec 31 22:24 .
+drwxr-xr-x   9 runner  staff     288 Dec 31 22:21 ..
+-rw-r--r--@  1 runner  staff  289397 Dec 31 22:23 TruongCleaner-A-light.png
+-rw-r--r--@  1 runner  staff  227221 Dec 31 22:24 TruongCleaner-B-light.png
+-rw-r--r--@  1 runner  staff  296989 Dec 31 22:23 TruongClips-A-light.png
+-rw-r--r--@  1 runner  staff  235706 Dec 31 22:23 TruongClips-B-light.png
+-rw-r--r--@  1 runner  staff   24804 Dec 31 22:23 TruongClips-today-light.png
+-rw-r--r--@  1 runner  staff  290971 Dec 31 22:23 TruongPhoto-A-light.png
+-rw-r--r--@  1 runner  staff  229911 Dec 31 22:23 TruongPhoto-B-light.png
+-rw-r--r--@  1 runner  staff  281991 Dec 31 22:23 TruongSync-A-light.png
+-rw-r--r--@  1 runner  staff  219963 Dec 31 22:23 TruongSync-B-light.png
