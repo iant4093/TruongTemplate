@@ -32,7 +32,7 @@ for a in $APPS; do
 done
 # The app inside must be unchanged, and TruongLauncher's way of opening an image must still work.
 for a in $APPS; do
-  tiffutil -info "$T/$a-dark.tiff" | grep -iE 'width|resolution'
+  tiffutil -info "$T/$a-dark.tiff" | grep -iE 'x|width|resolution' | head -8
   codesign --verify --deep --strict "$T/$a/$a.app" && echo "CHECK $a signature before: ok"
   mkdir -p "$T/mnt-$a" "$T/got-$a"
   hdiutil attach -nobrowse -readonly -noautoopen -quiet -mountpoint "$T/mnt-$a" "$T/$a-dark.dmg" && ditto "$T/mnt-$a/$a.app" "$T/got-$a/$a.app"

@@ -31,19 +31,22 @@ func draw() {
   // Finder writes icon names in black over a picture, so the dark look puts a light plate behind them.
   if dark {
     for (x, label) in [(lx, name), (rx, "Applications")] {
-      let w = NSAttributedString(string: label == name ? label + ".app" : label, attributes: [.font: NSFont.systemFont(ofSize: 14)]).size().width + 14
+      let w = NSAttributedString(string: label == name ? label + ".app" : label, attributes: [.font: NSFont.systemFont(ofSize: 14)]).size().width + (label == name ? 10 : 26)
       look.plate.setFill()
       NSBezierPath(roundedRect: NSRect(x: x - w / 2, y: H - (iconY + S / 2 + 10) - 24, width: w, height: 24), xRadius: 12, yRadius: 12).fill()
     }
   }
   text("If macOS blocks the first launch: System Settings › Privacy & Security › Open Anyway", 12, .regular, look.foot, H - 44)
 }
-let img = NSImage(size: NSSize(width: W, height: H))
+let extra = 24.0
+let img = NSImage(size: NSSize(width: W, height: H + extra))
 for scale in [1.0, 2.0] {
-  let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(W * scale), pixelsHigh: Int(H * scale), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-  rep.size = NSSize(width: W, height: H)
+  let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(W * scale), pixelsHigh: Int((H + extra) * scale), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+  rep.size = NSSize(width: W, height: H + extra)
   NSGraphicsContext.saveGraphicsState()
   NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+  look.bottom.setFill(); NSRect(x: 0, y: 0, width: W, height: extra).fill()
+  let move = NSAffineTransform(); move.translateX(by: 0, yBy: extra); move.concat()
   draw()
   NSGraphicsContext.restoreGraphicsState()
   img.addRepresentation(rep)

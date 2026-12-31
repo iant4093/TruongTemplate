@@ -16,7 +16,6 @@ jobs:
           - { os: macos-latest, theme: light, apps: TruongClips TruongSync TruongCleaner, tag: "" }
           - { os: macos-latest, theme: dark, apps: TruongClips TruongSync TruongCleaner, tag: "" }
           - { os: macos-15, theme: dark, apps: TruongClips, tag: "-mac15" }
-          - { os: macos-14, theme: dark, apps: TruongClips, tag: "-mac14" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
