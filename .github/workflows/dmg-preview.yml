@@ -1,0 +1,30 @@
+name: Mac installer window preview
+on:
+  push:
+    branches: [dmg-window-preview]
+permissions:
+  contents: write
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, theme: dark, tag: "", apps: TruongClips TruongFlix TruongRoom TruongCode TruongCleaner }
+          - { os: macos-latest, theme: light, tag: "", apps: TruongChat TruongLauncher TruongPaper TruongStream TruongSync TruongPhoto }
+          - { os: macos-15, theme: dark, tag: "-mac15", apps: TruongClips }
+          - { os: macos-14, theme: light, tag: "-mac14", apps: TruongClips }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/mac-dmg
+      - run: bash preview/run.sh 2>&1 | tee preview/log-${{ matrix.theme }}${{ matrix.tag }}.txt
+        env:
+          APPS: ${{ matrix.apps }}
+          TAG: ${{ matrix.tag }}
+          THEME: ${{ matrix.theme }}
+      - if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add preview/out preview/log-*.txt && git commit -qm "Preview pictures" && for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 7 + 2)); done
