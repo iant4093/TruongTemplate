@@ -1,0 +1,83 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+icon.icns
+resources
+exiftool
+icon.icns
+rclone
+AppIcon.icns
+Assets.car
+  Image Width: 1520 Image Length: 976
+  Resolution: 144, 144
+  Resolution Unit: pixels/inch
+  Image Width: 760 Image Length: 488
+  Resolution Unit: pixels/inch
+CHECK TruongClips signature before: ok
+CHECK TruongClips app files: same
+CHECK TruongClips signature after: ok
+CHECK TruongClips image: ok
+SIZE 84050498
+SIZE 77248283
+  Image Width: 1520 Image Length: 976
+  Resolution: 144, 144
+  Resolution Unit: pixels/inch
+  Image Width: 760 Image Length: 488
+  Resolution Unit: pixels/inch
+CHECK TruongSync signature before: ok
+CHECK TruongSync app files: same
+CHECK TruongSync signature after: ok
+CHECK TruongSync image: ok
+SIZE 49181555
+SIZE 43407930
+  Image Width: 1520 Image Length: 976
+  Resolution: 144, 144
+  Resolution Unit: pixels/inch
+  Image Width: 760 Image Length: 488
+  Resolution Unit: pixels/inch
+CHECK TruongCleaner signature before: ok
+CHECK TruongCleaner app files: same
+CHECK TruongCleaner signature after: ok
+CHECK TruongCleaner image: ok
+SIZE 4329549
+SIZE 3437069
+style: 2026-12-31 22:26:40.300 defaults[2612:12689] 
+mounted /Volumes/TruongClips
+.VolumeIcon.icns Applications TruongClips.app window 37
+
+mounted /Volumes/TruongClips
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongClips.app window 40
+
+mounted /Volumes/TruongClips
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongClips.app window 41
+
+mounted /Volumes/TruongSync
+.VolumeIcon.icns Applications TruongSync.app window 44
+
+mounted /Volumes/TruongSync
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongSync.app window 45
+
+mounted /Volumes/TruongSync
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongSync.app window 46
+
+mounted /Volumes/TruongCleaner
+Applications TruongCleaner.app window 49
+
+mounted /Volumes/TruongCleaner
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongCleaner.app window 50
+
+mounted /Volumes/TruongCleaner
+.background.tiff .DS_Store .VolumeIcon.icns Applications TruongCleaner.app window 51
+
+total 3632
+drwxr-xr-x  11 runner  staff     352 Dec 31 22:27 .
+drwxr-xr-x   8 runner  staff     256 Dec 31 22:24 ..
+-rw-r--r--@  1 runner  staff  335538 Dec 31 22:27 TruongCleaner-A-light.png
+-rw-r--r--@  1 runner  staff  254059 Dec 31 22:27 TruongCleaner-B-light.png
+-rw-r--r--@  1 runner  staff   23885 Dec 31 22:27 TruongCleaner-today-light.png
+-rw-r--r--@  1 runner  staff  343117 Dec 31 22:26 TruongClips-A-light.png
+-rw-r--r--@  1 runner  staff  262447 Dec 31 22:26 TruongClips-B-light.png
+-rw-r--r--@  1 runner  staff   24804 Dec 31 22:26 TruongClips-today-light.png
+-rw-r--r--@  1 runner  staff  327619 Dec 31 22:27 TruongSync-A-light.png
+-rw-r--r--@  1 runner  staff  246886 Dec 31 22:27 TruongSync-B-light.png
+-rw-r--r--@  1 runner  staff   23711 Dec 31 22:26 TruongSync-today-light.png
