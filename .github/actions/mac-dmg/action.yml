@@ -1,0 +1,35 @@
+name: Mac installer window
+description: >-
+  Makes a .dmg that opens as a designed window: the app's icon, an arrow and the Applications folder.
+  The background is drawn from the app's name, so an app needs no files of its own.
+
+# With `app` and `out`, builds the .dmg. Without them it only sets MAKE_DMG, for apps whose own
+# packaging script makes the .dmg: "$MAKE_DMG" path/to/App.app path/to/App.dmg
+inputs:
+  app:
+    description: Path to the finished, signed .app
+    default: ""
+  out:
+    description: Where to write the .dmg (replaced if it exists)
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Installer tool
+      shell: bash
+      env:
+        HERE: ${{ github.action_path }}
+      run: |
+        # dmgbuild writes the window layout itself, so no Finder is needed on the build machine.
+        python3 -m venv "$RUNNER_TEMP/mac-dmg"
+        "$RUNNER_TEMP/mac-dmg/bin/pip" install --quiet --disable-pip-version-check --no-deps --only-binary :all: --require-hashes -r "$HERE/requirements.txt"
+        swiftc -O "$HERE/background.swift" -o "$RUNNER_TEMP/mac-dmg/background"
+        echo "MAKE_DMG=$HERE/make-dmg.sh" >> "$GITHUB_ENV"
+    - name: Make the installer
+      if: inputs.app != ''
+      shell: bash
+      env:
+        APP: ${{ inputs.app }}
+        OUT: ${{ inputs.out }}
+      run: '"$MAKE_DMG" "$APP" "$OUT"'
