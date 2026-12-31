@@ -4,7 +4,10 @@
 // quit warning, the updater, CI and installer art. From the TruongTemplate folder:
 //
 //   node scripts/create-app.mjs --name TruongNotes --description "Quick notes that sync" \
-//     [--dir ../TruongNotes] [--port 1450] [--icon my-icon.svg] [--skip-install]
+//     --tags "notes,markdown-editor,sync" [--dir ../TruongNotes] [--port 1450] [--icon my-icon.svg] [--skip-install]
+//
+// `--tags` is up to 5 GitHub tags (topics): what the app is, plus a major library it's built around
+// (like ffmpeg for a video editor), not the stack every app shares (tauri, rust, react).
 //
 // Then, in the new folder: commit, create the GitHub repo, and run the three one-time signing
 // commands it prints (GitHub secrets can only be set by the repo's owner).
@@ -32,11 +35,30 @@ function arg(name, fallback) {
 
 const name = arg('name');
 const description = arg('description', '');
+const tags = [
+  ...new Set(
+    arg('tags', '')
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean),
+  ),
+];
 if (!name || !/^Truong[A-Z][A-Za-z0-9]*$/.test(name)) {
   console.error(
-    'Usage: node scripts/create-app.mjs --name TruongX --description "One line" [--dir ..] [--port 1450] [--icon icon.svg]',
+    'Usage: node scripts/create-app.mjs --name TruongX --description "One line" --tags "what-it-is,major-library" [--dir ..] [--port 1450] [--icon icon.svg]',
   );
   console.error('The name starts with Truong and a capital letter, letters and digits only.');
+  process.exit(1);
+}
+if (
+  tags.length === 0 ||
+  tags.length > 5 ||
+  tags.some((t) => !/^[a-z0-9][a-z0-9-]{0,49}$/.test(t))
+) {
+  console.error(
+    'Give 1 to 5 GitHub tags with --tags "notes,markdown-editor,sync": what the app is, plus a major library.',
+  );
+  console.error('Lowercase letters, digits and hyphens only, separated by commas.');
   process.exit(1);
 }
 const slug = name.toLowerCase();
@@ -139,7 +161,8 @@ Next:
   1. Draw the app's glyph in icon.svg (inside <g id="glyph">), then: node scripts/make-icons.mjs icon.svg
   2. git init && git add -A && git commit -m "Start ${name} from TruongTemplate"
   3. Create the GitHub repo iant4093/${name} and push.
-  4. One-time signing setup (only the repo owner can set these):
+  4. One-time repo setup (only the repo owner can set these), tags first, then signing:
+       gh repo edit iant4093/${name} --add-topic "${tags.join(',')}"
        npx tauri signer generate -w ~/.tauri/${slug}.key
        gh secret set TAURI_SIGNING_PRIVATE_KEY -R iant4093/${name} < ~/.tauri/${slug}.key
        gh variable set TAURI_UPDATER_PUBKEY -R iant4093/${name} --body "$(cat ~/.tauri/${slug}.key.pub)"

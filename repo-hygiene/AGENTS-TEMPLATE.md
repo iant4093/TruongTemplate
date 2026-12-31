@@ -8,6 +8,12 @@ Paste this into your project instructions (agent files like `AGENTS.md` and `CLA
 - **Do not commit** architecture guides, product plans, design-system specs, review notes, changelogs, migration guides, or scratch writeups (e.g., `PLAN.md`, `ARCHITECTURE.md`, `DESIGN.md`, `docs/*.md`).
 - Keep `README.md` concise and aligned with `TruongTemplate/readme/README-TEMPLATE.md`.
 
+## GitHub Tags
+
+- **Every repo has up to 5 tags (GitHub topics)** in lowercase with hyphens: what the project is, in words people search for, plus a major library it's built around (e.g., `screen-recorder`, `video-editor`, `ffmpeg`).
+- **Leave out the stack every app shares** (`tauri`, `rust`, `swift`, `react`), and use the same word for the same thing in every repo.
+- Tags are a repo setting: `gh repo edit OWNER/REPO --add-topic "tag-one,tag-two"`, run by the repo owner.
+
 ## Keep Local-Only Work Out of Git
 
 Never commit any of the following to a repository — keep them local and untracked (see `gitignore.template`):
