@@ -54,10 +54,10 @@ Reusable starter templates extracted from my personal apps — keeping styling, 
 ## A new desktop app
 
 ```bash
-node scripts/create-app.mjs --name TruongNotes --description "Quick notes on every computer"
+node scripts/create-app.mjs --name TruongNotes --description "Quick notes on every computer" --tags "notes,markdown-editor,sync"
 ```
 
-makes `../TruongNotes`: a working app with the sidebar, Settings (Theme, Updates, About), the menu bar / tray mini view, one data folder, the error log, last page, the quit warning, the updater, the right-click menu, lint, format and tests, CI and installer art, with its icons drawn from `icon.svg`. It prints the remaining one-time steps (create the GitHub repo, the signing key commands only the repo owner can run).
+makes `../TruongNotes`: a working app with the sidebar, Settings (Theme, Updates, About), the menu bar / tray mini view, one data folder, the error log, last page, the quit warning, the updater, the right-click menu, lint, format and tests, CI and installer art, with its icons drawn from `icon.svg`. It prints the remaining one-time steps (create the GitHub repo, the tag and signing key commands only the repo owner can run).
 
 Every desktop app keeps its own copy of the shared files, listed in its `template.lock.json`. CI runs `node scripts/template-sync.mjs check` and shows a warning for a copy changed in the app or one the template has a newer version of; `node scripts/template-sync.mjs update` brings in the newer ones through the app's own pull request, where its tests run first.
 
@@ -69,3 +69,4 @@ Every desktop app keeps its own copy of the shared files, listed in its `templat
 4. **Wire up desktop shell & updates** from `desktop-shell/` and `updater/` so every app ships locked-down capabilities and checks GitHub Releases for signed updates.
 5. **Copy a CI/CD workflow** from `ci-cd/` into `.github/workflows/` (plus `ci-cd/dependabot.yml` into `.github/dependabot.yml`) and replace `{{PLACEHOLDERS}}`.
 6. **Copy `readme/README-TEMPLATE.md`** to your repo's `README.md`, fill in your app's details and add exactly 6 real screenshots of its key features. Keep it short: one sentence under the name, a short paragraph, one line per feature.
+7. **Tag the GitHub repo** with up to 5 topics that say what the app is, plus a major library it's built around, not the stack every app shares: `gh repo edit iant4093/YourApp --add-topic "screen-recorder,video-editor,ffmpeg"`.
