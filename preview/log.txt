@@ -1,0 +1,293 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+2026-12-31 22:19:31.122 defaults[1673:9163] 
+Domain (kCFPreferencesAnyApplication) not found.
+Defaults have not been changed.
+mounted /Volumes/TruongClips
+total 232
+drwxr-xr-x@ 5 runner  staff     238 Dec 30 03:30 .
+drwxr-xr-x  4 root    wheel     128 Dec 31 22:19 ..
+-rw-r--r--@ 1 runner  staff  112814 Dec 30 03:30 .VolumeIcon.icns
+lrwxr-xr-x  1 runner  staff      13 Dec 30 03:30 Applications -> /Applications
+drwxr-xr-x  3 runner  staff     102 Dec 30 03:30 TruongClips.app
+Control Center | Item-0 | {
+    Height = 30;
+    Width = 31;
+    X = 789;
+    Y = 0;
+}
+Control Center | BentoBox-0 | {
+    Height = 30;
+    Width = 42;
+    X = 820;
+    Y = 0;
+}
+Control Center | Clock | {
+    Height = 30;
+    Width = 162;
+    X = 862;
+    Y = 0;
+}
+Window Server | Menubar | {
+    Height = 30;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Dock | Dock | {
+    Height = 768;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Finder | TruongClips | {
+    Height = 436;
+    Width = 920;
+    X = 52;
+    Y = 91;
+}
+window 38
+preview/run.sh: line 16: timeout: command not found
+mounted /Volumes/TruongClips
+total 2264
+drwxr-xr-x@ 7 runner  staff      306 Dec 31 22:19 .
+drwxr-xr-x  4 root    wheel      128 Dec 31 22:19 ..
+-rw-r--r--  1 runner  staff  1016234 Dec 31 22:19 .background.tiff
+-rw-r--r--  1 runner  staff    16388 Dec 31 22:19 .DS_Store
+-rw-r--r--  1 runner  staff   112814 Dec 31 22:19 .VolumeIcon.icns
+lrwxr-xr-x  1 runner  staff       13 Dec 31 22:19 Applications -> /Applications
+drwxr-xr-x  3 runner  staff      102 Dec 30 03:30 TruongClips.app
+Control Center | Item-0 | {
+    Height = 30;
+    Width = 31;
+    X = 789;
+    Y = 0;
+}
+Control Center | BentoBox-0 | {
+    Height = 30;
+    Width = 42;
+    X = 820;
+    Y = 0;
+}
+Control Center | Clock | {
+    Height = 30;
+    Width = 162;
+    X = 862;
+    Y = 0;
+}
+Window Server | Menubar | {
+    Height = 30;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Dock | Dock | {
+    Height = 768;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Finder | TruongClips | {
+    Height = 480;
+    Width = 760;
+    X = 240;
+    Y = 128;
+}
+window 42
+preview/run.sh: line 16: timeout: command not found
+mounted /Volumes/TruongClips
+total 1688
+drwxr-xr-x@ 7 runner  staff     306 Dec 31 22:19 .
+drwxr-xr-x  4 root    wheel     128 Dec 31 22:19 ..
+-rw-r--r--  1 runner  staff  724396 Dec 31 22:19 .background.tiff
+-rw-r--r--  1 runner  staff   16388 Dec 31 22:19 .DS_Store
+-rw-r--r--  1 runner  staff  112814 Dec 31 22:19 .VolumeIcon.icns
+lrwxr-xr-x  1 runner  staff      13 Dec 31 22:19 Applications -> /Applications
+drwxr-xr-x  3 runner  staff     102 Dec 30 03:30 TruongClips.app
+Control Center | Item-0 | {
+    Height = 30;
+    Width = 31;
+    X = 789;
+    Y = 0;
+}
+Control Center | BentoBox-0 | {
+    Height = 30;
+    Width = 42;
+    X = 820;
+    Y = 0;
+}
+Control Center | Clock | {
+    Height = 30;
+    Width = 162;
+    X = 862;
+    Y = 0;
+}
+Window Server | Menubar | {
+    Height = 30;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Dock | Dock | {
+    Height = 768;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Finder | TruongClips | {
+    Height = 480;
+    Width = 760;
+    X = 240;
+    Y = 128;
+}
+window 45
+preview/run.sh: line 16: timeout: command not found
+mounted /Volumes/TruongClips
+total 232
+drwxr-xr-x@ 5 runner  staff     238 Dec 30 03:30 .
+drwxr-xr-x  4 root    wheel     128 Dec 31 22:20 ..
+-rw-r--r--@ 1 runner  staff  112814 Dec 30 03:30 .VolumeIcon.icns
+lrwxr-xr-x  1 runner  staff      13 Dec 30 03:30 Applications -> /Applications
+drwxr-xr-x  3 runner  staff     102 Dec 30 03:30 TruongClips.app
+Control Center | Item-0 | {
+    Height = 30;
+    Width = 31;
+    X = 789;
+    Y = 0;
+}
+Control Center | BentoBox-0 | {
+    Height = 30;
+    Width = 42;
+    X = 820;
+    Y = 0;
+}
+Control Center | Clock | {
+    Height = 30;
+    Width = 162;
+    X = 862;
+    Y = 0;
+}
+Window Server | Menubar | {
+    Height = 30;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Dock | Dock | {
+    Height = 768;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Finder | TruongClips | {
+    Height = 436;
+    Width = 920;
+    X = 52;
+    Y = 91;
+}
+window 59
+preview/run.sh: line 16: timeout: command not found
+mounted /Volumes/TruongClips
+total 2264
+drwxr-xr-x@ 7 runner  staff      306 Dec 31 22:19 .
+drwxr-xr-x  4 root    wheel      128 Dec 31 22:20 ..
+-rw-r--r--  1 runner  staff  1016234 Dec 31 22:19 .background.tiff
+-rw-r--r--  1 runner  staff    16388 Dec 31 22:19 .DS_Store
+-rw-r--r--  1 runner  staff   112814 Dec 31 22:19 .VolumeIcon.icns
+lrwxr-xr-x  1 runner  staff       13 Dec 31 22:19 Applications -> /Applications
+drwxr-xr-x  3 runner  staff      102 Dec 30 03:30 TruongClips.app
+Control Center | Item-0 | {
+    Height = 30;
+    Width = 31;
+    X = 789;
+    Y = 0;
+}
+Control Center | BentoBox-0 | {
+    Height = 30;
+    Width = 42;
+    X = 820;
+    Y = 0;
+}
+Control Center | Clock | {
+    Height = 30;
+    Width = 162;
+    X = 862;
+    Y = 0;
+}
+Window Server | Menubar | {
+    Height = 30;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Dock | Dock | {
+    Height = 768;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Finder | TruongClips | {
+    Height = 480;
+    Width = 760;
+    X = 240;
+    Y = 128;
+}
+window 62
+preview/run.sh: line 16: timeout: command not found
+mounted /Volumes/TruongClips
+total 1688
+drwxr-xr-x@ 7 runner  staff     306 Dec 31 22:19 .
+drwxr-xr-x  4 root    wheel     128 Dec 31 22:20 ..
+-rw-r--r--  1 runner  staff  724396 Dec 31 22:19 .background.tiff
+-rw-r--r--  1 runner  staff   16388 Dec 31 22:19 .DS_Store
+-rw-r--r--  1 runner  staff  112814 Dec 31 22:19 .VolumeIcon.icns
+lrwxr-xr-x  1 runner  staff      13 Dec 31 22:19 Applications -> /Applications
+drwxr-xr-x  3 runner  staff     102 Dec 30 03:30 TruongClips.app
+Control Center | Item-0 | {
+    Height = 30;
+    Width = 31;
+    X = 789;
+    Y = 0;
+}
+Control Center | BentoBox-0 | {
+    Height = 30;
+    Width = 42;
+    X = 820;
+    Y = 0;
+}
+Control Center | Clock | {
+    Height = 30;
+    Width = 162;
+    X = 862;
+    Y = 0;
+}
+Window Server | Menubar | {
+    Height = 30;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Dock | Dock | {
+    Height = 768;
+    Width = 1024;
+    X = 0;
+    Y = 0;
+}
+Finder | TruongClips | {
+    Height = 480;
+    Width = 760;
+    X = 240;
+    Y = 128;
+}
+window 65
+preview/run.sh: line 16: timeout: command not found
+total 2080
+drwxr-xr-x  8 runner  staff     256 Dec 31 22:20 .
+drwxr-xr-x  8 runner  staff     256 Dec 31 22:18 ..
+-rw-r--r--@ 1 runner  staff  277164 Dec 31 22:20 TruongClips-A-dark.png
+-rw-r--r--@ 1 runner  staff  277164 Dec 31 22:19 TruongClips-A-light.png
+-rw-r--r--@ 1 runner  staff  222186 Dec 31 22:20 TruongClips-B-dark.png
+-rw-r--r--@ 1 runner  staff  222186 Dec 31 22:20 TruongClips-B-light.png
+-rw-r--r--@ 1 runner  staff   24760 Dec 31 22:20 TruongClips-today-dark.png
+-rw-r--r--@ 1 runner  staff   24804 Dec 31 22:19 TruongClips-today-light.png
