@@ -1,7 +1,0 @@
-CHECK TruongCleaner checksum ok
-CHECK TruongCleaner window layout ok
-CHECK TruongCleaner signature ok
-CHECK TruongCleaner version 1.0.78
-CHECK TruongCleaner update archive holds the same app
-CHECK TruongCleaner pictured
-
