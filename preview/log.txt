@@ -1,0 +1,6 @@
+CHECK TruongRoom checksum ok
+CHECK TruongRoom window layout ok
+CHECK TruongRoom signature ok
+CHECK TruongRoom version 0.1.12
+CHECK TruongRoom pictured
+
