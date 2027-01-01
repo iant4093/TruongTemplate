@@ -1,0 +1,9 @@
+CHECK TruongFlix checksum ok
+CHECK TruongFlix window layout ok
+CHECK TruongFlix signature ok
+CHECK TruongFlix version 4.0.10
+CHECK TruongFlix update archive holds the same app
+CHECK TruongFlix update feed 4.0.10
+CHECK TruongFlix update link 200
+CHECK TruongFlix pictured
+
