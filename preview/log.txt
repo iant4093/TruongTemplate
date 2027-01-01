@@ -1,0 +1,9 @@
+CHECK TruongCode checksum ok
+CHECK TruongCode window layout ok
+CHECK TruongCode signature ok
+CHECK TruongCode version 0.1.292
+CHECK TruongCode update archive holds the same app
+CHECK TruongCode update feed 0.1.292
+CHECK TruongCode update link 200
+CHECK TruongCode pictured
+
