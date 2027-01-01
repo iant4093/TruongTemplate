@@ -1,0 +1,9 @@
+CHECK TruongLauncher checksum ok
+CHECK TruongLauncher window layout ok
+CHECK TruongLauncher signature ok
+CHECK TruongLauncher version 1.0.109
+CHECK TruongLauncher update archive holds the same app
+CHECK TruongLauncher update feed 1.0.109
+CHECK TruongLauncher update link 200
+CHECK TruongLauncher pictured
+
