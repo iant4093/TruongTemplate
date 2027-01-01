@@ -1,0 +1,36 @@
+CHECK TruongStream checksum ok
+CHECK TruongStream window layout ok
+CHECK TruongStream signature ok
+CHECK TruongStream version 1.0.148
+CHECK TruongStream update archive holds the same app
+CHECK TruongStream update feed 1.0.148
+CHECK TruongStream update link 200
+CHECK TruongStream pictured
+
+CHECK TruongChat checksum ok
+CHECK TruongChat window layout ok
+CHECK TruongChat signature ok
+CHECK TruongChat version 1.0.48
+CHECK TruongChat update archive holds the same app
+CHECK TruongChat update feed 1.0.48
+CHECK TruongChat update link 200
+CHECK TruongChat pictured
+
+CHECK TruongSync checksum ok
+CHECK TruongSync window layout ok
+CHECK TruongSync signature ok
+CHECK TruongSync version 1.0.200
+CHECK TruongSync update archive holds the same app
+CHECK TruongSync update feed 1.0.200
+CHECK TruongSync update link 200
+CHECK TruongSync pictured
+
+CHECK TruongPaper checksum ok
+CHECK TruongPaper window layout ok
+CHECK TruongPaper signature ok
+CHECK TruongPaper version 2.1.340
+CHECK TruongPaper update archive holds the same app
+CHECK TruongPaper update feed 2.1.340
+CHECK TruongPaper update link 200
+CHECK TruongPaper pictured
+
